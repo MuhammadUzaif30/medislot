@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { centreOf } from '../../lib/stage.js';
 import { PHOTOS } from './hero-content.js';
 
 // The story, in scroll order. Positions are in arbitrary units; END is the length of the pin.
@@ -12,19 +13,8 @@ export const END = 8.9;
 const isTall = () => window.innerHeight > window.innerWidth;
 const placeOf = (photo) => (isTall() ? photo.tall : photo.wide);
 
-/** Where an element's centre sits, relative to the stage's centre. Transforms don't affect it. */
-function centreOf(element, stage) {
-  let x = element.offsetWidth / 2 - stage.offsetWidth / 2;
-  let y = element.offsetHeight / 2 - stage.offsetHeight / 2;
-  for (let node = element; node && node !== stage; node = node.offsetParent) {
-    x += node.offsetLeft;
-    y += node.offsetTop;
-  }
-  return { x, y };
-}
-
-/** Everything that follows the scroll position. `floating.weight` fades the idle drift out. */
-export function buildTimeline(timeline, stage, floating) {
+/** Everything that follows the scroll position. `drifters` are the floating photos' idle movement. */
+export function buildTimeline(timeline, stage, drifters) {
   const one = (name) => stage.querySelector(`[data-hero="${name}"]`);
   const all = (name) => [...stage.querySelectorAll(`[data-hero="${name}"]`)];
   const W = () => stage.offsetWidth;
@@ -78,7 +68,7 @@ export function buildTimeline(timeline, stage, floating) {
       5.55 + i * 0.17,
     );
   });
-  timeline.to(floating, { weight: 0, duration: 1 }, 0.2);
+  timeline.to(drifters, { weight: 0, duration: 1 }, 0.2);
 
   // The headline drifts apart while its full stop grows over it
   const full = one('full-stop');
@@ -194,42 +184,4 @@ export function playIntro(stage) {
     0.9,
   );
   return intro;
-}
-
-/** Keeps the photos gently adrift and leaning away from the pointer. Returns a cleanup function. */
-export function startFloating(stage, floating) {
-  const layers = [...stage.querySelectorAll('[data-hero="float"]')].map((element, i) => ({
-    x: gsap.quickSetter(element, 'x', 'px'),
-    y: gsap.quickSetter(element, 'y', 'px'),
-    rotation: gsap.quickSetter(element, 'rotation', 'deg'),
-    depth: PHOTOS[i].wide.size,
-    phase: i * 1.7,
-  }));
-  const pointer = { x: 0, y: 0 };
-  const eased = { x: 0, y: 0 };
-  const onMove = (event) => {
-    if (event.pointerType !== 'mouse') return;
-    pointer.x = event.clientX / window.innerWidth - 0.5;
-    pointer.y = event.clientY / window.innerHeight - 0.5;
-  };
-  let resting = false;
-  const tick = (time, delta) => {
-    const { weight } = floating;
-    if (weight === 0 && resting) return;
-    resting = weight === 0;
-    const follow = 1 - Math.exp(-delta / 180);
-    eased.x += (pointer.x - eased.x) * follow;
-    eased.y += (pointer.y - eased.y) * follow;
-    layers.forEach(({ x, y, rotation, depth, phase }) => {
-      x((Math.sin(time * 0.5 + phase) * 8 - eased.x * 90 * depth) * weight);
-      y((Math.cos(time * 0.7 + phase) * 12 - eased.y * 70 * depth) * weight);
-      rotation(Math.sin(time * 0.4 + phase) * 1.6 * weight);
-    });
-  };
-  window.addEventListener('pointermove', onMove);
-  gsap.ticker.add(tick);
-  return () => {
-    window.removeEventListener('pointermove', onMove);
-    gsap.ticker.remove(tick);
-  };
 }

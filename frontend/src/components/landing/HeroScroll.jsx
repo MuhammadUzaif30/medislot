@@ -5,9 +5,10 @@ import { Check } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cx } from '../../lib/cx.js';
+import { startDrifting } from '../../lib/stage.js';
 import { Button } from '../ui/Button.jsx';
 import { BOARD, PHOTOS, ROWS } from './hero-content.js';
-import { buildTimeline, playIntro, startFloating } from './hero-timeline.js';
+import { buildTimeline, playIntro } from './hero-timeline.js';
 
 gsap.registerPlugin(ScrollTrigger);
 // Phone browsers resize the viewport as their toolbar hides; re-measuring then would make the page jump
@@ -26,7 +27,11 @@ function useHeroScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const floating = { weight: 1 };
+    const drifters = [...stage.querySelectorAll('[data-hero="float"]')].map((element, i) => ({
+      element,
+      depth: PHOTOS[i].wide.size,
+      weight: 1,
+    }));
     const context = gsap.context(() => {
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -39,10 +44,10 @@ function useHeroScroll() {
           invalidateOnRefresh: true,
         },
       });
-      buildTimeline(timeline, stage, floating);
+      buildTimeline(timeline, stage, drifters);
       playIntro(stage);
     }, stage);
-    const stopFloating = startFloating(stage, floating);
+    const stopDrifting = startDrifting(drifters);
 
     // Web fonts change the size of the headline, and with it where its full stop sits
     let active = true;
@@ -50,7 +55,7 @@ function useHeroScroll() {
 
     return () => {
       active = false;
-      stopFloating();
+      stopDrifting();
       context.revert();
       gsap.ticker.remove(tick);
       lenis.destroy();

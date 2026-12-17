@@ -76,7 +76,7 @@ A pinned stage (about 425vh of scroll, GSAP ScrollTrigger + Lenis) on every scre
 
 **Navbar:** a floating sand-50 bar with a 16px radius, hairline border and soft shadow, inset from the screen edges. A highlight glides between links. On the landing page it slides away while scrolling down and returns on the way up.
 
-**Hospital photos:** `assets-raw/hero/angle-*.jpg` are the originals (never edit or delete). Only angle-4 is still used, on the login and register pages; `npm run hero` processes it.
+**Hospital photos:** `assets-raw/hero/angle-*.jpg` are the originals (never edit or delete). The app no longer uses them.
 
 ## 7. Landing sections (after the hero)
 1. **Specialities**: 6 tiles, each with a custom line icon, the name and a doctor count. It's a horizontal scroll strip on mobile. Clicking a tile filters /doctors.
@@ -96,7 +96,13 @@ A pinned stage (about 425vh of scroll, GSAP ScrollTrigger + Lenis) on every scre
   - a slot grid grouped by Morning / Afternoon / Evening;
   - a sticky summary bar with doctor, date, time, fee and a "Book" button;
   - a related-doctors row.
-- **/login and /register:** split layout, a cropped `angle-4` image on one side and the form on the other (stacked on mobile).
+- **/login and /register:** form on one side, an animated teal-950 panel on the other (on top on phones). The form drives the panel:
+  - photos float around an empty calendar, and each correctly filled field drops its share of them into their slots;
+  - while the password field has focus the photos turn their backs ("No *peeking.*");
+  - the headline changes with progress, and on /register greets the visitor by first name;
+  - when every field is right the coral slot is booked; a refused login rattles the calendar;
+  - after logging in, the coral slot bursts open over the next page.
+  - The panel is decorative and hidden from screen readers. With reduced motion, photos move to their slots instantly and the rest is off.
 - **/appointments:** list of cards with the status badge, plus **Pay online**, **Cancel** (with a confirm dialog) and **Pay** buttons. Show a success state after Stripe returns.
 - **/profile:** view mode and edit mode, with avatar upload, crop preview and validation.
 

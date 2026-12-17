@@ -1,18 +1,31 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Navigate } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout.jsx';
+import { prepareBloom } from '../components/auth/bloom.js';
 import { PasswordInput } from '../components/auth/PasswordInput.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { FormAlert } from '../components/ui/FormAlert.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { TextLink } from '../components/ui/TextLink.jsx';
 import { useToast } from '../components/ui/toast-context.js';
+import { useCompletedFields } from '../hooks/useCompletedFields.js';
 import { useReturnTo } from '../hooks/useReturnTo.js';
 import { useSession } from '../hooks/useSession.js';
 import { showServerErrors } from '../lib/api.js';
 import { registerAccount } from '../lib/auth.js';
-import { registerSchema } from '../lib/validation.js';
+import { email, name, password, registerSchema } from '../lib/validation.js';
+
+const RULES = { name, email, password };
+
+/** The scene greets people by first name as they type it. */
+function headlineFor(done, fullName) {
+  const [hasName] = done;
+  if (done.every(Boolean)) return 'Everything in its *slot.*';
+  if (!hasName) return 'Let’s find you *a slot.*';
+  const [firstName] = fullName.trim().split(/\s+/);
+  return firstName.length <= 12 ? `Nice to meet you, *${firstName}.*` : 'Nice to *meet you.*';
+}
 
 export function Register() {
   const toast = useToast();
@@ -20,6 +33,7 @@ export function Register() {
   const { arrival, returnTo } = useReturnTo('/doctors');
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -29,11 +43,16 @@ export function Register() {
     defaultValues: { name: '', email: '', password: '' },
   });
 
+  const done = useCompletedFields(control, RULES);
+  const fullName = useWatch({ control, name: 'name' });
+
   if (isLoggedIn) return <Navigate to={returnTo} replace />;
 
   const submit = handleSubmit(async (values) => {
+    const bloom = prepareBloom();
     try {
       await registerAccount(values);
+      bloom();
       toast('Your account is ready.');
     } catch (error) {
       showServerErrors(error, setError);
@@ -44,6 +63,9 @@ export function Register() {
     <AuthLayout
       title="Create your account"
       intro="One account for every booking. It takes about a minute."
+      done={done}
+      failed={Boolean(errors.root)}
+      headline={headlineFor(done, fullName)}
       footer={
         <>
           Already have an account?{' '}

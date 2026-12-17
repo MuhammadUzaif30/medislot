@@ -1,19 +1,43 @@
-import { HeroImage } from '../landing/HeroImage.jsx';
+import { useState } from 'react';
+import { AuthScene } from './AuthScene.jsx';
 
-/** Form on one side, the hospital entrance on the other. The photo sits on top on phones. */
-export function AuthLayout({ title, intro, children, footer }) {
+const isPassword = (target) => target.matches('input[autocomplete$="password"]');
+
+/**
+ * Form on one side, an animated scene that reacts to it on the other. The scene sits on top on
+ * phones.
+ *
+ * @param {object} props
+ * @param {boolean[]} props.done which form fields are filled in correctly, in order
+ * @param {boolean} props.failed whether the last attempt was refused
+ * @param {string} props.headline what the scene says right now; `*words*` are emphasised
+ */
+export function AuthLayout({ title, intro, children, footer, done, failed, headline }) {
+  const [covered, setCovered] = useState(false);
+  const ready = done.every(Boolean);
+
   return (
     <div className="grid md:min-h-svh md:grid-cols-2">
-      <div className="relative h-60 overflow-hidden bg-sand-100 sm:h-72 md:order-last md:h-auto">
-        <HeroImage
-          name="angle-4"
-          sizes="(max-width: 767px) 100vw, max(50vw, 177vh)"
-          className="absolute inset-0 size-full object-cover object-[45%_62%] md:object-[45%_55%]"
-        />
+      <div className="h-84 px-3 pt-22 md:order-last md:h-auto md:pr-6 md:pb-6 md:pl-0">
+        {/* Stays in view while a long form scrolls */}
+        <div className="h-full md:sticky md:top-22 md:h-[calc(100svh-7rem)]">
+          <AuthScene
+            done={done}
+            covered={covered}
+            failed={failed}
+            headline={covered && !ready ? 'No *peeking.*' : headline}
+          />
+        </div>
       </div>
       <div className="flex justify-center px-6 py-12 md:items-center md:pt-28 lg:px-12 lg:pb-16">
-        <div className="w-full max-w-md">
-          <h1 className="heading-lg text-h1">{title}</h1>
+        <div
+          className="auth-form w-full max-w-md"
+          onFocus={({ target }) => setCovered(isPassword(target))}
+          onBlur={() => setCovered(false)}
+        >
+          <h1 className="heading-lg -mb-[0.22em] overflow-y-clip pb-[0.22em] text-auth">
+            <span className="block">{title}</span>
+          </h1>
           <p className="mt-4 text-ink-600">{intro}</p>
           {children}
           <p className="mt-8 border-t border-sand-200 pt-6 text-ink-600">{footer}</p>

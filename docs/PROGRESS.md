@@ -23,7 +23,7 @@ npm run dev                                # website on http://localhost:5173, p
 ```
 - `npm run smoke`: needs only MongoDB. It starts its own API on a free port with a throwaway `medislot_smoke` database.
 - `npm run lint`, `npm run format`, `npm run build --workspace frontend` (or `admin`)
-- `npm run hero`: only needed after changing `assets-raw/hero`; the processed images are committed. Takes a few minutes.
+- `npm run hero`: no longer needed. The app doesn't use the hospital photos any more.
 - http://localhost:5173/styleguide shows every base component (development only, not in the build).
 - Optional DB browser: `docker compose --profile tools up -d`, then http://localhost:8081
 - Seeded appointments are relative to the day you seed, so re-run `npm run seed` if they look stale.
@@ -90,6 +90,7 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Landing hero replaced after P3 at the user's request: no hospital footage, but type and floating photos that fall into a calendar (DESIGN.md §6). Phones get the same animation.
 - Hero photos are free Unsplash photos (sources in `assets-raw/collage/README.md`). The people are models, not the doctors in the app.
 - The navbar is a floating bar on every page, and hides while scrolling down on the landing page only.
+- Login and register reworked to match: the form drives an animated panel (`components/auth/AuthScene.jsx`, DESIGN.md §8). The scene's movement helpers are shared with the hero in `lib/stage.js`.
 - The drone clips in `assets-raw/hero/video` are no longer used; they are kept because they can't be generated again for free.
 - Coral buttons use ink-900 text and status badges use ink-900 text with a coloured dot, because lighter or coloured text fails AA.
 - "Top doctors" are the 8 most experienced doctors who are available.
