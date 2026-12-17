@@ -5,8 +5,8 @@ Update this at the end of every phase. Keep it short and factual.
 ## Status
 | Phase | Status | Commit / tag | Notes |
 |---|---|---|---|
-| P1 Foundation + backend | done | `P1: …` | All acceptance checks pass; smoke 146/146 |
-| P2 Design system + landing | not started | | |
+| P1 Foundation + backend | done | `P1: …` | All acceptance checks pass; smoke 146/146 (148 since P2) |
+| P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
 | P3 Patient app | not started | | |
 | P4 Admin + doctor panel | not started | | |
 | P5 Stripe + polish + freeze | not started | | |
@@ -19,10 +19,12 @@ npm install                                # once; installs every workspace
 cp backend/.env.example backend/.env       # once; then set JWT_SECRET
 docker compose up -d                       # MongoDB on 27017
 npm run seed                               # wipe the DB and load demo data
-npm run dev                                # API on http://localhost:4000
+npm run dev                                # website on http://localhost:5173, API on http://localhost:4000
 ```
 - `npm run smoke`: needs only MongoDB. It starts its own API on a free port with a throwaway `medislot_smoke` database.
-- `npm run lint`, `npm run format`
+- `npm run lint`, `npm run format`, `npm run build --workspace frontend`
+- `npm run hero`: only needed after changing `assets-raw/hero`; the processed images are committed. Takes a few minutes.
+- http://localhost:5173/styleguide shows every base component (development only, not in the build).
 - Optional DB browser: `docker compose --profile tools up -d`, then http://localhost:8081
 - Seeded appointments are relative to the day you seed, so re-run `npm run seed` if they look stale.
 
@@ -42,6 +44,13 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Local image URLs are relative (`/uploads/…`, `/static/…`); Cloudinary URLs are absolute. Proxy `/api`, `/uploads` and `/static` to port 4000 in Vite.
 - Dashboards also return `byStatus` and `trend` (appointments per day by slot date: the past 7 days, today and the next 6) for the P4 chart.
 - Names are stored without "Dr."; the UI adds it.
+
+## Frontend notes for the next phases
+- Tokens live in `frontend/src/index.css` (`@theme`). Tailwind's default colours, sizes, radii and shadows are cleared, so only design tokens work.
+- Headings use `heading-lg` (titles) or `heading-sm` (cards) plus a size: `text-h1`, `text-h2`, `text-h3`, `text-h4`. Page width is `container-page`. Wrap dark areas in `on-dark` for the light focus ring.
+- Base components are in `components/ui/`. Use `useToast()` for toasts and `StateMessage` for empty and error states.
+- API reads are query definitions in `lib/queries.js`. `imageUrl()` and `errorMessage()` are in `lib/api.js`.
+- Hero copy, framing and optional `video` clips are edited in `components/landing/hero-scenes.js`.
 
 ## Decisions
 _Record any choice not fixed by the docs: what was chosen and why (one line each)._
@@ -64,9 +73,25 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Seeding refuses to run when `NODE_ENV=production`.
 - Extra route `GET /api/health`, used by the smoke test.
 
+**P2**
+- Tailwind CSS 4, configured in CSS. `frontend` is now a workspace and part of `npm run dev`.
+- Added a public `GET /api/stats` (counts of doctors, specialities and appointments) for the landing stats band; SPEC §5 has no public source for them.
+- Hero crossfade blur: the outgoing photo fades to a small pre-blurred copy instead of animating `filter`. It looks the same, halves the frame cost and keeps to "animate transform and opacity only".
+- Hero copy changes when a scene becomes active rather than being scrubbed, so text is never left half faded when scrolling stops.
+- Tabbing to a button in a later hero scene scrolls to that scene. Progress rail ticks are buttons.
+- Besides the side gradient, the hero has a soft radial shade behind the copy and light shading at the screen edges, for contrast over the bright façade.
+- On phones the middle scenes place copy at the bottom, clear of the building.
+- Coral buttons use ink-900 text and status badges use ink-900 text with a coloured dot, because lighter or coloured text fails AA.
+- "Top doctors" are the 8 most experienced doctors who are available.
+- The "<60 seconds to book" figure is fixed copy. Testimonials carry a line saying they are illustrative.
+- Playwright and axe-core are root dev dependencies now, for UI checks. Part B uses them too.
+
 ## Known issues / limitations
 _Anything incomplete or worth noting for testing._
-- `/payments/*` returns 501 until P5 (planned). `npm run hero` has no script behind it until P2 (planned).
+- `/payments/*` returns 501 until P5 (planned).
+- `/doctors`, `/login` and `/register` show the 404 page until P3 (planned).
+- Hero smoothness was measured without a GPU (about 1 ms of script per frame); check it by eye on a real screen.
+- In development with reduced motion on, Framer Motion logs a console notice. Production builds don't.
 - Cloudinary uploads are implemented but untested, because no keys are configured. Local disk storage is tested.
 - A patient can book two different doctors at the same date and time; the spec doesn't forbid it.
 - A doctor can complete an appointment before its slot time; the spec doesn't forbid it.

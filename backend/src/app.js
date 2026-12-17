@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { publicStats } from './controllers/stats.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { rejectOperators } from './middleware/sanitize.js';
 import { adminRouter } from './routes/admin.js';
@@ -29,6 +30,7 @@ export function createApp() {
   app.use(rejectOperators);
 
   app.get('/api/health', (_req, res) => respond(res, { status: 'up' }));
+  app.get('/api/stats', publicStats);
   app.use('/api/users', usersRouter);
   app.use('/api/doctors', doctorsRouter);
   app.use('/api/appointments', appointmentsRouter);

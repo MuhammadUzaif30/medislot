@@ -105,6 +105,12 @@ const png = (size = PNG.length) => ({
 async function testGeneral() {
   section('General');
   await expectStatus(200, 'health', 'GET', '/health');
+  const stats = await expectStatus(200, 'public stats', 'GET', '/stats');
+  check(
+    'stats match the seed',
+    JSON.stringify(stats.data) === '{"doctors":12,"specialities":6,"appointments":12}',
+    stats.text,
+  );
   await expectStatus(404, 'unknown route', 'GET', '/nope');
   await expectStatus(400, 'malformed JSON', 'POST', '/users/login', { body: '{"email":' });
 }

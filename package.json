@@ -8,10 +8,11 @@
     "node": ">=20"
   },
   "workspaces": [
-    "backend"
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names api --prefix-colors cyan \"npm run dev --workspace backend\"",
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors cyan,green \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
     "seed": "node scripts/seed.mjs",
     "smoke": "node scripts/smoke.mjs",
     "lint": "eslint scripts && npm run lint --workspaces --if-present",
@@ -20,10 +21,13 @@
     "hero": "node scripts/process-hero.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6"
   }
 }

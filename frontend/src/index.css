@@ -1,0 +1,229 @@
+@import 'tailwindcss';
+
+/* Design tokens from docs/DESIGN.md. Tailwind's own palette, fonts, sizes, radii and shadows are
+   cleared, so only these values can be used. */
+@theme {
+  --color-*: initial;
+  --color-teal-950: #072b2a;
+  --color-teal-800: #0e4f4c;
+  --color-teal-600: #16726d;
+  --color-teal-300: #86c7c0;
+  --color-teal-50: #e8f4f2;
+  --color-sand-50: #fbf8f3;
+  --color-sand-100: #f3ece1;
+  --color-sand-200: #e6dac6;
+  --color-sand-500: #b79b74;
+  --color-ink-900: #142120;
+  --color-ink-600: #4b5a58;
+  --color-ink-400: #85928f;
+  --color-coral-500: #d9653f;
+  --color-success: #2f7d55;
+  --color-warning: #b7791f;
+  --color-danger: #b83b35;
+
+  --font-*: initial;
+  --font-sans: 'Hanken Grotesk', 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+
+  --text-*: initial;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-h4: 1.375rem;
+  --text-h4--line-height: 1.25;
+  --text-h3: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h2: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
+  --text-h2--line-height: 1.12;
+  --text-h1: clamp(2.375rem, 1.8rem + 2.5vw, 3.5rem);
+  --text-h1--line-height: 1.05;
+  --text-hero: clamp(4rem, 9vw, 9rem);
+  --text-hero--line-height: 0.95;
+
+  --radius-*: initial;
+  --radius-control: 10px;
+  --radius-image: 12px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 1px 2px rgb(20 33 32 / 0.04), 0 8px 24px rgb(20 33 32 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(20 33 32 / 0.05), 0 16px 40px rgb(20 33 32 / 0.1);
+
+  --ease-*: initial;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-page: 77.5rem; /* 1240px */
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Fraunces, tuned for large titles */
+@utility heading-lg {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings:
+    'SOFT' 50,
+    'opsz' 96;
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+/* Fraunces, tuned for card titles and small headings */
+@utility heading-sm {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings:
+    'SOFT' 50,
+    'opsz' 36;
+  letter-spacing: -0.01em;
+}
+
+@utility label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Page gutters and maximum width */
+@utility container-page {
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  :root {
+    --gutter: 1.5rem;
+    @media (width >= 64rem) {
+      --gutter: 3rem;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink-900);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal-600);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-teal-300);
+  }
+
+  /* Sections receive focus from in-page links; the jump itself is the visible cue */
+  section[tabindex='-1']:focus-visible,
+  main[tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--color-teal-300);
+    color: var(--color-teal-950);
+  }
+}
+
+@layer components {
+  .dialog {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 320ms var(--ease-calm),
+      transform 320ms var(--ease-calm),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+  .dialog::backdrop {
+    background-color: rgb(7 43 42 / 0.5);
+    opacity: 0;
+    transition:
+      opacity 320ms var(--ease-calm),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .dialog[open],
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+    .dialog[open] {
+      transform: translateY(8px);
+    }
+  }
+
+  /* Hero copy: hidden lines sit 8px low, then rise word by word when their scene is active */
+  .hero-line {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 180ms var(--ease-calm),
+      transform 0s 180ms;
+  }
+  [data-active='true'] .hero-line {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 650ms var(--ease-calm) var(--delay, 0ms),
+      transform 650ms var(--ease-calm) var(--delay, 0ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
