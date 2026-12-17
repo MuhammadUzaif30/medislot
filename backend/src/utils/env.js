@@ -31,6 +31,17 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().default(''),
   CLOUDINARY_API_KEY: z.string().default(''),
   CLOUDINARY_API_SECRET: z.string().default(''),
+  // Real money must never move through this project, so live keys are refused
+  STRIPE_SECRET_KEY: z
+    .string()
+    .regex(/^((sk|rk)_test_\w+)?$/, 'must be a Stripe test key, starting with sk_test_')
+    .default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().default(''),
+  STRIPE_API_URL: z.union([z.literal(''), z.url()]).default(''),
+  SITE_URL: z
+    .url()
+    .default('http://localhost:5173')
+    .transform((url) => url.replace(/\/$/, '')),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -44,6 +55,8 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+export const stripeEnabled = Boolean(env.STRIPE_SECRET_KEY);
 
 export const cloudinaryEnabled = Boolean(
   env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,

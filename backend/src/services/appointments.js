@@ -1,6 +1,7 @@
 import { Appointment } from '../models/Appointment.js';
 import { Doctor } from '../models/Doctor.js';
 import { AppError } from '../utils/AppError.js';
+import { closeCheckout } from './payments.js';
 import { dateProblem, timeProblem, upcomingSlots } from '../utils/slots.js';
 
 const isSlotCollision = (error) => error.code === 11000 && Boolean(error.keyPattern?.slotTime);
@@ -78,9 +79,13 @@ async function closeAppointment(id, owner, changes) {
   const updated = await Appointment.findOneAndUpdate(
     { _id: id, status: 'booked', ...owner },
     { $set: changes },
-    { returnDocument: 'after', runValidators: true },
+    { returnDocument: 'after', runValidators: true, projection: '+stripeSessionId' },
   );
-  if (updated) return updated;
+  if (updated) {
+    // Nobody should be able to pay for it from a Stripe page that is still open
+    if (updated.paymentStatus === 'unpaid') await closeCheckout(updated.stripeSessionId);
+    return updated;
+  }
 
   const existing = await Appointment.findById(id);
   if (!existing) throw new AppError(404, 'We couldn’t find that appointment.');

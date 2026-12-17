@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, CloudOff } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AppointmentCard,
   AppointmentCardSkeleton,
 } from '../components/appointments/AppointmentCard.jsx';
 import { CancelDialog } from '../components/appointments/CancelDialog.jsx';
+import { PaymentNotice } from '../components/appointments/PaymentNotice.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { StateMessage } from '../components/ui/StateMessage.jsx';
 import { useToast } from '../components/ui/toast-context.js';
@@ -31,6 +32,7 @@ export function Appointments() {
   const { data, error, isPending, refetch } = useQuery(appointmentsQuery);
   const [cancelling, setCancelling] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const { upcoming, history } = split(data ?? []);
 
   const cancel = useMutation({
@@ -44,17 +46,31 @@ export function Appointments() {
     },
   });
 
-  // The API answers 501 until Stripe Checkout is added in phase P5, and its message is shown
   const pay = useMutation({
     mutationFn: ({ _id }) => api.post(`/payments/checkout/${_id}`),
-    onError: (problem) => toast(errorMessage(problem), { tone: 'error' }),
+    onSuccess: (response) => {
+      setLeaving(true);
+      window.location.assign(response.data.data.url);
+    },
+    onError: (problem) => {
+      toast(errorMessage(problem), { tone: 'error' });
+      // It may have been paid, completed or cancelled somewhere else
+      queryClient.invalidateQueries({ queryKey: appointmentsQuery.queryKey });
+    },
   });
+
+  // The browser's Back button can bring this page back exactly as it was when it left for Stripe
+  useEffect(() => {
+    const onReturn = ({ persisted }) => persisted && setLeaving(false);
+    window.addEventListener('pageshow', onReturn);
+    return () => window.removeEventListener('pageshow', onReturn);
+  }, []);
 
   const renderCard = (appointment) => (
     <li key={appointment._id}>
       <AppointmentCard
         appointment={appointment}
-        paying={pay.isPending && pay.variables._id === appointment._id}
+        paying={(pay.isPending || leaving) && pay.variables._id === appointment._id}
         onPay={pay.mutate}
         onCancel={(item) => {
           setCancelling(item);
@@ -75,6 +91,8 @@ export function Appointments() {
             </Button>
           )}
         </div>
+
+        <PaymentNotice />
 
         <div className="mt-10 lg:mt-14">
           {isPending && (

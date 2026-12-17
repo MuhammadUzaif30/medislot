@@ -168,5 +168,11 @@ export const bookBody = z.object({
 
 export const idParams = z.object({ id: objectId('ID') });
 export const appointmentIdParams = z.object({ appointmentId: objectId('Appointment ID') });
+export const verifyPaymentQuery = z.object({
+  session_id: text('Payment session').regex(
+    /^cs_[A-Za-z0-9_]{1,200}$/,
+    'That payment session is not valid.',
+  ),
+});
 export const doctorsQuery = z.object({ speciality: speciality.optional() });
 export const slotsQuery = z.object({ date: calendarDate });

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Outlet, Route, Routes } from 'react-router-dom';
 import { RequireAuth } from './components/auth/RequireAuth.jsx';
 import { Layout } from './components/layout/Layout.jsx';
+import { PageTitle } from './components/layout/PageTitle.jsx';
 import { Landing } from './pages/Landing.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 
@@ -25,22 +26,25 @@ const LazyPages = () => (
 
 export function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Landing />} />
-        <Route element={<LazyPages />}>
-          <Route path="doctors" element={<Doctors />} />
-          <Route path="doctors/:id" element={<DoctorDetail />} />
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
-          <Route element={<RequireAuth />}>
-            <Route path="appointments" element={<Appointments />} />
-            <Route path="profile" element={<Profile />} />
+    <>
+      <PageTitle />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Landing />} />
+          <Route element={<LazyPages />}>
+            <Route path="doctors" element={<Doctors />} />
+            <Route path="doctors/:id" element={<DoctorDetail />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route element={<RequireAuth />}>
+              <Route path="appointments" element={<Appointments />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+            {Styleguide && <Route path="styleguide" element={<Styleguide />} />}
           </Route>
-          {Styleguide && <Route path="styleguide" element={<Styleguide />} />}
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }

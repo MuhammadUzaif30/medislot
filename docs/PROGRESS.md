@@ -9,7 +9,7 @@ Update this at the end of every phase. Keep it short and factual.
 | P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
 | P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
 | P4 Admin + doctor panel | done | `P4: …` | All acceptance checks pass; screenshots in `docs/screens/p4/` |
-| P5 Stripe + polish + freeze | not started | | |
+| P5 Stripe + polish + freeze | in progress | `P5: …` | Built and checked against a fake Stripe. Left: a real test-card payment, merging `ui/hero-motion`, a recheck, then the `v1.0-baseline` tag |
 | P8 Automation | not started | | |
 | P9 Non-functional | not started | | |
 
@@ -56,7 +56,7 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Queries for the patient's own data start with `PRIVATE_KEY`, so they are cleared on logout.
 - Form rules are in `lib/validation.js` (same messages as the API). `showServerErrors()` puts API field errors next to their inputs. A field's message has the id `<input id>-message`, e.g. `login-email-message`.
 - Clinic dates and times are in `lib/schedule.js`.
-- P5 Stripe: the `pay` mutation in `pages/Appointments.jsx` already calls `/payments/checkout/:id`; add the redirect in `onSuccess`, and the `/payments/verify` call on return.
+- Browser tab titles are in `components/layout/PageTitle.jsx`; add new pages there.
 
 ## Panel notes (`admin/`)
 - `@site/…` is an alias for `frontend/src/…`. Tokens, base components and helpers come from there; a change to them affects both apps. If the panel starts using another shared component folder, add it to the `@source` lines in `admin/src/index.css`, or its classes won't be generated.
@@ -124,10 +124,18 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Dashboards also show counts by status. The chart's numbers are available to screen readers as a table.
 - Table rows are 58px or a little taller rather than exactly 56px, because most cells hold two lines.
 
+**P5**
+- The `v1.0-baseline` tag waits until `ui/hero-motion` is merged and rechecked, at the user's request, so the tested version includes the new design.
+- Payments are in PKR. The USD fallback in SPEC §6 isn't built, because it would need an exchange rate; add it only if the Stripe account refuses PKR.
+- Only Stripe test keys are accepted; the API refuses to start with a live one. Without a key, payment routes answer 503 and the rest of the app works.
+- An unfinished Stripe page is reused, and cancelling or completing an appointment closes it, so an appointment can't be paid twice or after it's cancelled.
+- If money does arrive after a cancellation, the payment is still recorded and the patient is told to contact the clinic. Revenue leaves it out, as for other cancelled appointments.
+- Payment methods are chosen in the Stripe dashboard rather than in code. Slow ones show as "being processed" until Stripe confirms them, which needs the webhook.
+- `scripts/lib/fake-stripe.mjs` stands in for Stripe in `npm run smoke`, through `STRIPE_API_URL`. Part B can use it too.
+
 ## Known issues / limitations
 _Anything incomplete or worth noting for testing._
-- `/payments/*` returns 501 until P5 (planned). "Pay online" shows that message until then.
-- All patient pages share one browser tab title until the P5 polish pass (planned).
+- Refunds are out of scope: cancelling a paid appointment shows a note instead.
 - A booked appointment whose time has passed can still be cancelled or paid; the spec doesn't forbid it.
 - The desktop flight looks a little soft in the fast part of the first move (720p source footage).
 - Hero smoothness was measured without a GPU (about 1 ms of script per frame); check it by eye on a real screen.
