@@ -1,0 +1,29 @@
+{
+  "name": "medislot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Doctor appointment booking app: API, patient website and admin/doctor panel",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api --prefix-colors cyan \"npm run dev --workspace backend\"",
+    "seed": "node scripts/seed.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "lint": "eslint scripts && npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "hero": "node scripts/process-hero.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  }
+}
