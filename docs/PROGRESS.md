@@ -9,7 +9,7 @@ Update this at the end of every phase. Keep it short and factual.
 | P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
 | P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
 | P4 Admin + doctor panel | done | `P4: …` | All acceptance checks pass; screenshots in `docs/screens/p4/` |
-| P5 Stripe + polish + freeze | in progress | `P5: …` | Built and checked against a fake Stripe. Left: a real test-card payment, merging `ui/hero-motion`, a recheck, then the `v1.0-baseline` tag |
+| P5 Stripe + polish + freeze | in progress | `P5: …` | Built and checked against a fake Stripe. New landing, login and register design merged and rechecked (smoke 178/178). Left: a real test-card payment, then the `v1.0-baseline` tag |
 | P8 Automation | not started | | |
 | P9 Non-functional | not started | | |
 
@@ -121,7 +121,7 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Table rows are 58px or a little taller rather than exactly 56px, because most cells hold two lines.
 
 **P5**
-- The `v1.0-baseline` tag waits until `ui/hero-motion` is merged and rechecked, at the user's request, so the tested version includes the new design.
+- The new design from `ui/hero-motion` was merged before the `v1.0-baseline` tag, at the user's request, so the tested version includes it.
 - Payments are in PKR. The USD fallback in SPEC §6 isn't built, because it would need an exchange rate; add it only if the Stripe account refuses PKR.
 - Only Stripe test keys are accepted; the API refuses to start with a live one. Without a key, payment routes answer 503 and the rest of the app works.
 - An unfinished Stripe page is reused, and cancelling or completing an appointment closes it, so an appointment can't be paid twice or after it's cancelled.
