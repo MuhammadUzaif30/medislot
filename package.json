@@ -9,10 +9,11 @@
   },
   "workspaces": [
     "backend",
-    "frontend"
+    "frontend",
+    "admin"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors cyan,green \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "dev": "concurrently --kill-others-on-fail --names api,web,admin --prefix-colors cyan,green,yellow \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\" \"npm run dev --workspace admin\"",
     "seed": "node scripts/seed.mjs",
     "smoke": "node scripts/smoke.mjs",
     "lint": "eslint scripts && npm run lint --workspaces --if-present",

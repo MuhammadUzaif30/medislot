@@ -8,7 +8,7 @@ Update this at the end of every phase. Keep it short and factual.
 | P1 Foundation + backend | done | `P1: …` | All acceptance checks pass; smoke 146/146 (148 since P2) |
 | P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
 | P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
-| P4 Admin + doctor panel | not started | | |
+| P4 Admin + doctor panel | done | `P4: …` | All acceptance checks pass; screenshots in `docs/screens/p4/` |
 | P5 Stripe + polish + freeze | not started | | |
 | P8 Automation | not started | | |
 | P9 Non-functional | not started | | |
@@ -19,10 +19,10 @@ npm install                                # once; installs every workspace
 cp backend/.env.example backend/.env       # once; then set JWT_SECRET
 docker compose up -d                       # MongoDB on 27017
 npm run seed                               # wipe the DB and load demo data
-npm run dev                                # website on http://localhost:5173, API on http://localhost:4000
+npm run dev                                # website on http://localhost:5173, panel on http://localhost:5174, API on http://localhost:4000
 ```
 - `npm run smoke`: needs only MongoDB. It starts its own API on a free port with a throwaway `medislot_smoke` database.
-- `npm run lint`, `npm run format`, `npm run build --workspace frontend`
+- `npm run lint`, `npm run format`, `npm run build --workspace frontend` (or `admin`)
 - `npm run hero`: only needed after changing `assets-raw/hero`; the processed images are committed. Takes a few minutes.
 - http://localhost:5173/styleguide shows every base component (development only, not in the build).
 - Optional DB browser: `docker compose --profile tools up -d`, then http://localhost:8081
@@ -56,6 +56,12 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Form rules are in `lib/validation.js` (same messages as the API). `showServerErrors()` puts API field errors next to their inputs. A field's message has the id `<input id>-message`, e.g. `login-email-message`.
 - Clinic dates and times are in `lib/schedule.js`.
 - P5 Stripe: the `pay` mutation in `pages/Appointments.jsx` already calls `/payments/checkout/:id`; add the redirect in `onSuccess`, and the `/payments/verify` call on return.
+
+## Panel notes (`admin/`)
+- `@site/…` is an alias for `frontend/src/…`. Tokens, base components and helpers come from there; a change to them affects both apps. If the panel starts using another shared component folder, add it to the `@source` lines in `admin/src/index.css`, or its classes won't be generated.
+- Pages are under `/admin` and `/doctor`, each wrapped in `PanelLayout`, which checks the role. Sidebar links and page titles are in `lib/nav.js`.
+- Tables become cards below 1024px. Only one version is in the page at a time, so test ids are unique.
+- Row actions are in a menu: open `appointment-actions-<id>`, then `appointment-complete-<id>` or `appointment-cancel-<id>`, then `confirm-submit`.
 
 ## Decisions
 _Record any choice not fixed by the docs: what was chosen and why (one line each)._
@@ -102,10 +108,21 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - The email can't be changed on the profile, because the API doesn't accept it.
 - Pages other than the landing page load on demand, to keep the landing page light.
 
+**P4**
+- The panel imports the design tokens and base components straight from `frontend/src` instead of keeping a copy or a third package, so the two apps can't drift apart.
+- One login is active at a time per browser. The role is read from the token to pick the pages, and the API still checks it on every request.
+- Opening the other role's page goes to your own dashboard. Opening any page without a login goes to the login page and back.
+- Completing and cancelling both ask for confirmation, because neither can be undone.
+- A doctor's availability switch saves at once; the fee, address and about text are saved with the form.
+- Doctors can't change their name, photo, speciality or degree, because the API doesn't accept it (FR-17).
+- The doctor photo is uploaded as chosen, without a crop step; the preview shows the 4:5 shape used on the website.
+- Dashboards also show counts by status. The chart's numbers are available to screen readers as a table.
+- Table rows are 58px or a little taller rather than exactly 56px, because most cells hold two lines.
+
 ## Known issues / limitations
 _Anything incomplete or worth noting for testing._
 - `/payments/*` returns 501 until P5 (planned). "Pay online" shows that message until then.
-- All pages share one browser tab title until the P5 polish pass (planned).
+- All patient pages share one browser tab title until the P5 polish pass (planned).
 - A booked appointment whose time has passed can still be cancelled or paid; the spec doesn't forbid it.
 - Hero smoothness was measured without a GPU; check it by eye on a real screen.
 - In development with reduced motion on, Framer Motion logs a console notice. Production builds don't.
