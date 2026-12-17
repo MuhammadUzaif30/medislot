@@ -79,7 +79,11 @@ A pinned stage (about 425vh of scroll, GSAP ScrollTrigger + Lenis) on every scre
 **Hospital photos:** `assets-raw/hero/angle-*.jpg` are the originals (never edit or delete). The app no longer uses them.
 
 ## 7. Landing sections (after the hero)
-1. **Specialities**: 6 tiles, each with a custom line icon, the name and a doctor count. It's a horizontal scroll strip on mobile. Clicking a tile filters /doctors.
+1. **Specialities**: 6 tiles, each with a custom line icon, the name and a doctor count. Clicking a tile filters /doctors.
+   - The tiles start face down and turn over in a wave on first view, then the icons draw themselves.
+   - Pointing at a tile slides a photo in from the side the pointer came from, starts the icon's own small movement and brings up its doctors' portraits. Keyboard focus does the same.
+   - On phones it's a horizontal scroll strip, and the tile you swipe to opens by itself.
+   - With reduced motion the tiles are already face up and the photo simply appears.
 2. **Top doctors**: 8 doctor cards and a "See all doctors" link.
 3. **How it works**: 3 numbered steps (Choose → Book → Visit) with large Fraunces numerals and a thin connecting line that draws on scroll.
 4. **Stats band**: teal-950 background with 3–4 count-up figures (doctors, specialities, appointments booked, average booking time).

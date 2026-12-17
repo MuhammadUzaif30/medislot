@@ -271,6 +271,139 @@
     }
   }
 
+  /* Landing specialities: tiles turn over in a wave, then their icons draw themselves */
+  .speciality-card {
+    transition: transform 900ms var(--ease-calm) var(--delay);
+    &[data-dealt='false'] {
+      transform: rotateY(180deg);
+    }
+    &[data-dealt='true'] .speciality-icon :is(path, circle) {
+      --draw: icon-draw 1400ms ease-out calc(var(--delay) + 350ms) backwards;
+    }
+  }
+  /* One list for both, so starting or ending a movement never replays the drawing */
+  .speciality-icon * {
+    --draw: none;
+    --move: none;
+    animation: var(--draw), var(--move);
+  }
+  @keyframes icon-draw {
+    from {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+    }
+    to {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Each icon has its own small movement while its tile is open. It settles after a few rounds */
+  [data-open] .speciality-icon {
+    --loop: 1.4s ease-in-out 3;
+    [class^='icon-'] {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .icon-beat {
+      --move: icon-beat 1.1s ease-in-out 4;
+    }
+    .icon-nod {
+      --move: icon-nod var(--loop);
+    }
+    .icon-churn {
+      --move: icon-churn var(--loop);
+    }
+    path.icon-ripple {
+      --move: icon-ripple var(--loop);
+    }
+    path.icon-ripple:nth-child(2) {
+      --move: icon-ripple var(--loop) reverse;
+    }
+    path.icon-drip {
+      --move: icon-drip var(--loop);
+    }
+    path.icon-blink {
+      --move: icon-blink var(--loop);
+    }
+    path.icon-left {
+      --side: -1.5px;
+      --move: icon-part var(--loop);
+    }
+    path.icon-right {
+      --side: 1.5px;
+      --move: icon-part var(--loop);
+    }
+  }
+  @keyframes icon-beat {
+    0%,
+    50%,
+    100% {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(1.3);
+    }
+    70% {
+      transform: scale(1.15);
+    }
+  }
+  @keyframes icon-nod {
+    25% {
+      transform: rotate(-9deg);
+    }
+    75% {
+      transform: rotate(9deg);
+    }
+  }
+  @keyframes icon-churn {
+    25% {
+      transform: rotate(-5deg) scale(1.05, 0.96);
+    }
+    75% {
+      transform: rotate(5deg) scale(0.96, 1.05);
+    }
+  }
+  @keyframes icon-ripple {
+    25% {
+      transform: translateX(-2.5px);
+    }
+    75% {
+      transform: translateX(2.5px);
+    }
+  }
+  @keyframes icon-drip {
+    0% {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    40%,
+    70% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes icon-blink {
+    0%,
+    40%,
+    60%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes icon-part {
+    50% {
+      transform: translateX(var(--side));
+    }
+  }
+
   /* The closing calendar fits the space left over: three rows of 4:5 slots */
   .hero-board {
     --gap: clamp(0.5rem, 1vw, 0.875rem);
@@ -283,6 +416,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Face up from the start, with nothing left to draw */
+  .speciality-card {
+    transform: none !important;
+  }
+  .speciality-icon * {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after,

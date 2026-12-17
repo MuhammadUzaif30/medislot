@@ -90,6 +90,7 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Landing hero replaced after P3 at the user's request: no hospital footage, but type and floating photos that fall into a calendar (DESIGN.md §6). Phones get the same animation.
 - Hero photos are free Unsplash photos (sources in `assets-raw/collage/README.md`). The people are models, not the doctors in the app.
 - The navbar is a floating bar on every page, and hides while scrolling down on the landing page only.
+- Landing specialities animated at the user's request (DESIGN.md §7): `SpecialityTile.jsx`, with the icon movements in `index.css`.
 - Login and register reworked to match: the form drives an animated panel (`components/auth/AuthScene.jsx`, DESIGN.md §8). The scene's movement helpers are shared with the hero in `lib/stage.js`.
 - The drone clips in `assets-raw/hero/video` are no longer used; they are kept because they can't be generated again for free.
 - Coral buttons use ink-900 text and status badges use ink-900 text with a coloured dot, because lighter or coloured text fails AA.

@@ -8,3 +8,6 @@ playwright-report/
 test-results/
 *.log
 .DS_Store
+
+# Editor swap files can hold a copy of .env
+*.swp
