@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "hero": "node scripts/process-hero.mjs",
-    "hero:flight": "node scripts/process-flight.mjs"
+    "collage": "node scripts/process-collage.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -36,7 +36,7 @@ export function Doctors() {
         </p>
       </div>
 
-      <div className="sticky top-16 z-30 mt-8 border-b border-sand-200 bg-sand-50 lg:top-18">
+      <div className="sticky top-20 z-30 mt-8 border-b border-sand-200 bg-sand-50 before:absolute before:inset-x-0 before:bottom-full before:h-20 before:bg-sand-50">
         <div
           role="group"
           aria-label="Filter by speciality"

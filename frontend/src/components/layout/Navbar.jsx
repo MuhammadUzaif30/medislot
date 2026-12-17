@@ -1,9 +1,11 @@
+import { motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLogOut } from '../../hooks/useLogOut.js';
 import { useSession } from '../../hooks/useSession.js';
 import { cx } from '../../lib/cx.js';
+import { DURATION, EASE } from '../../lib/motion.js';
 import { Button } from '../ui/Button.jsx';
 import { Dialog } from '../ui/Dialog.jsx';
 import { AccountMenu } from './AccountMenu.jsx';
@@ -20,27 +22,65 @@ const ACCOUNT_LINKS = [
   { to: '/profile', label: 'Profile', testId: 'nav-profile' },
 ];
 
-/** True while the landing hero is still behind the bar. */
-function useOverHero(pathname) {
-  const onLanding = pathname === '/';
-  const [heroVisible, setHeroVisible] = useState(true);
+/** On the landing page the bar steps aside while scrolling down and returns on the way up. */
+function useHidden(onLanding) {
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const hero = onLanding && document.getElementById('hero');
-    if (!hero) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), {
-      rootMargin: '-72px 0px 0px 0px',
-    });
-    observer.observe(hero);
-    return () => observer.disconnect();
+    if (!onLanding) return undefined;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const { scrollY } = window;
+      if (Math.abs(scrollY - last) < 8) return;
+      setHidden(scrollY > last && scrollY > 80);
+      last = scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      setHidden(false);
+    };
   }, [onLanding]);
 
-  return onLanding && heroVisible;
+  return hidden;
+}
+
+/** Desktop links. A highlight glides to whichever one is hovered, focused or current. */
+function NavLinks({ pathname }) {
+  const [hovered, setHovered] = useState(null);
+  const highlighted = hovered ?? LINKS.find(({ to }) => to === pathname)?.to;
+
+  return (
+    <ul className="hidden items-center md:flex" onPointerLeave={() => setHovered(null)}>
+      {LINKS.map(({ to, label, testId }) => (
+        <li key={to} className="relative">
+          {highlighted === to && (
+            <motion.span
+              layoutId="nav-highlight"
+              className="absolute inset-0 rounded-control bg-sand-200/70"
+              transition={{ duration: DURATION.base, ease: EASE }}
+            />
+          )}
+          <NavLink
+            to={to}
+            end
+            data-testid={testId}
+            onPointerEnter={() => setHovered(to)}
+            onFocus={() => setHovered(to)}
+            onBlur={() => setHovered(null)}
+            className="relative flex h-11 items-center rounded-control px-4 text-sm font-medium lg:px-5"
+          >
+            {label}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function Navbar() {
-  const location = useLocation();
-  const overHero = useOverHero(location.pathname);
+  const { pathname } = useLocation();
+  const hidden = useHidden(pathname === '/');
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
   const { isLoggedIn } = useSession();
@@ -50,52 +90,37 @@ export function Navbar() {
   return (
     <header
       className={cx(
-        'fixed inset-x-0 top-0 z-40 border-b transition-colors duration-320',
-        overHero
-          ? 'on-dark border-transparent text-sand-50'
-          : 'border-sand-200 bg-sand-50 text-ink-900',
+        'fixed inset-x-3 top-3 z-40 mx-auto max-w-(--container-page) rounded-card border border-sand-200 bg-sand-50 text-ink-900 shadow-soft transition-transform duration-320 focus-within:translate-y-0 md:inset-x-6',
+        hidden && '-translate-y-24',
       )}
     >
-      <nav aria-label="Main" className="container-page flex h-16 items-center gap-8 lg:h-18">
+      <nav
+        aria-label="Main"
+        className="flex h-16 items-center justify-between pr-2.5 pl-4 md:grid md:grid-cols-[1fr_auto_1fr]"
+      >
         <Link
           to="/"
           aria-label="MediSlot home"
           data-testid="nav-logo"
-          className="flex rounded-control"
+          className="flex justify-self-start rounded-control"
         >
-          <Logo onDark={overHero} />
+          <Logo />
         </Link>
 
-        <ul className="ml-auto hidden items-center gap-1 md:flex">
-          {LINKS.map(({ to, label, testId }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end
-                data-testid={testId}
-                className={cx(
-                  'flex h-11 items-center rounded-control px-4 text-sm font-medium transition',
-                  overHero ? 'hover:bg-sand-50/12' : 'hover:bg-sand-100',
-                )}
-              >
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        <NavLinks pathname={pathname} />
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-1 justify-self-end md:flex">
           {isLoggedIn ? (
-            <AccountMenu overHero={overHero} />
+            <AccountMenu />
           ) : (
-            <Button
-              to="/login"
-              size="sm"
-              variant={overHero ? 'inverse' : 'secondary'}
-              data-testid="nav-login"
-            >
-              Log in
-            </Button>
+            <>
+              <Button to="/login" size="sm" variant="ghost" data-testid="nav-login">
+                Log in
+              </Button>
+              <Button to="/register" size="sm" className="max-lg:hidden" data-testid="nav-register">
+                Create account
+              </Button>
+            </>
           )}
         </div>
 
@@ -105,7 +130,7 @@ export function Navbar() {
           aria-expanded={menuOpen}
           data-testid="nav-menu-open"
           onClick={() => setMenuOpen(true)}
-          className="-mr-2 ml-auto grid size-11 place-items-center rounded-control md:hidden"
+          className="grid size-11 place-items-center rounded-control md:hidden"
         >
           <Menu aria-hidden="true" size={24} strokeWidth={1.5} />
         </button>

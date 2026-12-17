@@ -45,15 +45,13 @@
   --text-h1--line-height: 1.05;
   --text-hero: clamp(4rem, 9vw, 9rem);
   --text-hero--line-height: 0.95;
-  /* Hero scenes only */
-  --text-title: clamp(2.5rem, 5vw, 5.25rem);
-  --text-title--line-height: 1.04;
-  --text-display: min(max(min(12vw, 3.25rem), 7.4vw), 8rem);
-  --text-display--line-height: 1;
-  /* Spans the page, unless the screen is too short for that */
-  --text-wordmark: min((min(100vw - 2 * var(--gutter), var(--container-page)) * 0.298), 42svh);
-  --text-wordmark--line-height: 0.82;
-  --text-wordmark--letter-spacing: -0.045em;
+  /* Landing hero only */
+  --text-headline: min(12.2vw, 18svh, 9.5rem);
+  --text-headline--line-height: 1;
+  --text-slide: min(19svh, 27vw);
+  --text-slide--line-height: 1.1;
+  --text-title: min(max(2.75rem, 7vw), 13svh, 7rem);
+  --text-title--line-height: 1;
 
   --radius-*: initial;
   --radius-control: 10px;
@@ -208,55 +206,26 @@
     }
   }
 
-  /* Hero type waits below an invisible edge, slides up when its scene arrives and carries on up
-     when it leaves. Scrolling back reverses it. The padding leaves room for descenders. */
-  .hero-mask {
-    display: inline-block;
-    overflow-y: clip;
-    padding-block: 0.08em 0.22em;
-    margin-block: -0.08em -0.22em;
-    vertical-align: top;
-  }
-  .hero-mask > span {
-    display: inline-block;
-    vertical-align: top;
-    transition: transform 300ms cubic-bezier(0.4, 0, 0.9, 0.6);
-  }
-  .hero-rise {
-    opacity: 0;
-    transition:
-      opacity 220ms var(--ease-calm),
-      transform 300ms var(--ease-calm);
-  }
-  [data-state='before'] .hero-mask > span {
-    transform: translateY(130%);
-  }
-  [data-state='after'] .hero-mask > span {
-    transform: translateY(-130%);
-  }
-  [data-state='before'] .hero-rise {
-    transform: translateY(var(--rise, 24px));
-  }
-  [data-state='after'] .hero-rise {
-    transform: translateY(calc(-1 * var(--rise, 24px)));
-  }
-  [data-state='active'] .hero-mask > span {
-    transition: transform 950ms var(--ease-calm) calc(260ms + var(--delay, 0ms));
-  }
-  [data-state='active'] .hero-rise {
-    opacity: 1;
-    transition:
-      opacity 650ms var(--ease-calm) calc(260ms + var(--delay, 0ms)),
-      transform 950ms var(--ease-calm) calc(260ms + var(--delay, 0ms));
+  /* A floating hero photo. Full size here and scaled down into its slot, so it stays sharp. */
+  .hero-photo {
+    --w: min(21vw, 34svh);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--w);
+    margin: calc(var(--w) * -0.625) 0 0 calc(var(--w) * -0.5);
+    @media (orientation: portrait) {
+      --w: min(38vw, 24svh);
+    }
   }
 
-  /* The opening shot eases to a stop as the page appears */
-  .hero-settle {
-    animation: hero-settle 1800ms var(--ease-calm) backwards;
-  }
-  @keyframes hero-settle {
-    from {
-      transform: scale(1.08);
+  /* The closing calendar fits the space left over: three rows of 4:5 slots */
+  .hero-board {
+    --gap: clamp(0.5rem, 1vw, 0.875rem);
+    gap: var(--gap);
+    width: min(100%, 36rem, 76svh);
+    @media (width < 48rem) {
+      width: min(100%, 48svh);
     }
   }
 }

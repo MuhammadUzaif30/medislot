@@ -60,36 +60,23 @@ Generous whitespace, few colours and confident typography. Photography from the 
 - Animate only `transform` and `opacity`.
 - With `prefers-reduced-motion: reduce`, disable smooth scroll and ScrollTrigger scrubbing and use instant fades.
 
-## 6. Hero scroll scene (landing page)
-**Assets:** `assets-raw/hero/angle-0.jpg` … `angle-4.jpg` (2K JPGs of the same hospital).
-`npm run hero` (`scripts/process-hero.mjs`, using sharp) outputs AVIF + WebP at widths 960, 1600 and 2560 to `frontend/public/hero/`. It never modifies the originals.
+## 6. Landing hero: "everything falls into its slot"
+A pinned stage (about 425vh of scroll, GSAP ScrollTrigger + Lenis) on every screen size. Type and photos move with the scroll position, forwards and backwards. Background is sand-50; there is no full-screen photo.
 
-**Two versions** (copy, timeline and "Skip intro" are the same in both):
-- **Flight** (at least 768px wide and 5:4 or wider): one continuous drone shot that follows the scroll position, forwards and backwards, with no fades. It flies from the city view (angle-0) to the courtyard side (angle-1) and round to the corner (angle-2), where the hero ends.
-  - It is a flipbook, not a video: `npm run hero:flight` (`scripts/process-flight.mjs`, needs ffmpeg) cuts the clips in `assets-raw/hero/video/` into 191 frames, evenly spaced by distance travelled, and packs them into `frontend/public/hero/flight.bin`. `flipbook.js` draws them on a canvas and blends neighbours, so every screen refresh shows a new picture.
-  - It downloads after the first photo has loaded and can be used once every 8th frame has arrived. If it fails, the hero stays on its photo.
-- **Crossfade** (portrait screens, phones and data-saver visitors): one photo per scene with a slow zoom (1.0 → 1.14) and a crossfade over the last ~18%. The flight is not downloaded.
+1. **Opening:** "Your doctor, *on your schedule*" in huge Fraunces, with 8 photos fanning out from the middle and then drifting gently. They lean away from the mouse. The full stop is a coral dot. Buttons: Find a doctor, Skip intro.
+2. **Fly-past:** photos rush past the visitor and the dot grows until it fills the screen. A teal-950 disc grows inside it, so the screen ends up dark.
+3. **Specialities:** the six names slide across in three tilted rows, in alternating directions, with pill-shaped photos between them.
+4. **The slot:** the dark shrinks back into the coral dot, which lands in a calendar as the booked 14:30 slot, while the 8 photos tumble into the slots around it. "Everything falls into its *slot*." Buttons: Book an appointment, Browse specialities.
 
-**Behaviour:**
-- A full-viewport section pinned with GSAP ScrollTrigger for about 440vh of scroll, with Lenis smooth scrolling. The timeline follows Lenis directly, with no second smoothing.
-- The scene list is data-driven (`hero-scenes.js`); each scene has its own composition in `HeroCopy.jsx`.
-- **Text:**
-  - Display type in Fraunces, sand-50, with the key phrase in teal-300 italics. Body in Hanken, sand-100.
-  - Lines slide up from behind an invisible edge (950ms, staggered) when their scene arrives and carry on up (300ms) when it leaves. Scrolling back reverses this. Copy drifts up slightly with the scroll.
-  - Sits on teal-950 shading that fades out across the picture, never a box.
-- A timeline along the bottom names the 4 scenes; each line fills as its part plays, and clicking one goes there.
-- A "Skip intro" link is keyboard-focusable and jumps past the hero.
-- **Performance:** preload `angle-0` (`fetchpriority="high"`), load everything else after it, choose the image width from the viewport, and render no layout shift.
-- **Reduced motion:** a static `angle-0` with the scene-0 copy and CTA; the other scene texts follow as normal stacked sections.
+- **Files:** `hero-content.js` (photos, positions, rows, calendar), `hero-timeline.js` (all movement), `HeroScroll.jsx` (markup).
+- **Photos:** originals and sources in `assets-raw/collage/`; `npm run collage` crops them into `frontend/public/collage/`.
+- **Performance:** transform and opacity only, and no layout shift. Photos are laid out large and scaled down, so they stay sharp.
+- **Reduced motion:** a still version with the headline, buttons and a photo grid.
+- The moving rows, calendar and photos are decorative and hidden from screen readers.
 
-| Scene | Photo (crossfade) | Composition |
-|---|---|---|
-| 0 Welcome | angle-0 | **MediSlot** as a wordmark across the page, rising letter by letter · "Your doctor, *on your schedule*." · button: Find a doctor |
-| 1 Specialists | angle-1 | "Find the right …", where scrolling rolls through the six specialities · "Six specialities. Verified doctors. Filter in one tap." |
-| 2 Availability | angle-2 | "Real availability, *no phone calls*" beside a booking card that picks a time and confirms as you scroll (decorative, hidden from screen readers) |
-| 3 Book | angle-4 | "We're ready when *you* are." · CTA primary: **Book an appointment** → /doctors · secondary: Browse specialities → #specialities |
+**Navbar:** a floating sand-50 bar with a 16px radius, hairline border and soft shadow, inset from the screen edges. A highlight glides between links. On the landing page it slides away while scrolling down and returns on the way up.
 
-The navbar is transparent with sand-50 text over the hero, and becomes a solid sand-50 bar with a hairline border after the hero.
+**Hospital photos:** `assets-raw/hero/angle-*.jpg` are the originals (never edit or delete). Only angle-4 is still used, on the login and register pages; `npm run hero` processes it.
 
 ## 7. Landing sections (after the hero)
 1. **Specialities**: 6 tiles, each with a custom line icon, the name and a doctor count. It's a horizontal scroll strip on mobile. Clicking a tile filters /doctors.

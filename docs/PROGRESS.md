@@ -50,8 +50,7 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Headings use `heading-lg` (titles) or `heading-sm` (cards) plus a size: `text-h1`, `text-h2`, `text-h3`, `text-h4`. Page width is `container-page`. Wrap dark areas in `on-dark` for the light focus ring.
 - Base components are in `components/ui/`. Use `useToast()` for toasts and `StateMessage` for empty and error states.
 - API reads are query definitions in `lib/queries.js`. `imageUrl()` and `errorMessage()` are in `lib/api.js`.
-- Hero scenes are listed in `components/landing/hero-scenes.js`; their layouts are in `HeroCopy.jsx`. Edit both to change copy.
-- `npm run hero:flight` rebuilds the hero flight (about 8 minutes) and is only needed if the clips in `assets-raw/hero/video` change. Needs ffmpeg (set `FFMPEG_PATH` if it isn't on the PATH).
+- The landing hero's photos, positions and words are in `components/landing/hero-content.js`; its movement is in `hero-timeline.js`. `npm run collage` re-crops its photos.
 - Login state is in `lib/session.js` (read it with `useSession()`); `lib/api.js` attaches the token and ends the session when the API refuses it. Put pages that need a login under `RequireAuth` in `App.jsx`.
 - Queries for the patient's own data start with `PRIVATE_KEY`, so they are cleared on logout.
 - Form rules are in `lib/validation.js` (same messages as the API). `showServerErrors()` puts API field errors next to their inputs. A field's message has the id `<input id>-message`, e.g. `login-email-message`.
@@ -82,15 +81,10 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 **P2**
 - Tailwind CSS 4, configured in CSS. `frontend` is now a workspace and part of `npm run dev`.
 - Added a public `GET /api/stats` (counts of doctors, specialities and appointments) for the landing stats band; SPEC §5 has no public source for them.
-- Desktop hero reworked after P2 at the user's request: one continuous scroll-scrubbed drone shot instead of crossfades (DESIGN.md §6). The footage was generated with Kling 4.0 from the original photos.
-- Only two of the four camera moves could be generated for free, so the desktop hero ends at the corner view (angle-2). A zoom that stood in for the rest was removed at the user's request, and 5 scenes became 4.
-- The flight is drawn from separate frames, not a video. Seeking a video took 41 ms per step (93 ms at worst) and showed a new picture on only 15–40% of refreshes while scrolling; frames manage all of them. The cost is size: 15 MB, wide screens only.
-- Frames are spaced by distance travelled, because the source clips speed up about 5× and then stand still for the last third.
-- Hero crossfade blur (portrait screens): the outgoing photo fades to a small pre-blurred copy instead of animating `filter`. It looks the same, halves the frame cost and keeps to "animate transform and opacity only".
-- Hero copy changes when a scene becomes active rather than being scrubbed, so text is never left half hidden when scrolling stops.
-- Tabbing to a button in a later hero scene scrolls to that scene. Timeline entries are buttons.
-- Hero shading is teal-950 rather than ink, strongest behind the copy and clear elsewhere.
-- On phones the hero copy sits at the bottom, clear of the building.
+- Landing hero replaced after P3 at the user's request: no hospital footage, but type and floating photos that fall into a calendar (DESIGN.md §6). Phones get the same animation.
+- Hero photos are free Unsplash photos (sources in `assets-raw/collage/README.md`). The people are models, not the doctors in the app.
+- The navbar is a floating bar on every page, and hides while scrolling down on the landing page only.
+- The drone clips in `assets-raw/hero/video` are no longer used; they are kept because they can't be generated again for free.
 - Coral buttons use ink-900 text and status badges use ink-900 text with a coloured dot, because lighter or coloured text fails AA.
 - "Top doctors" are the 8 most experienced doctors who are available.
 - The "<60 seconds to book" figure is fixed copy. Testimonials carry a line saying they are illustrative.
@@ -113,8 +107,7 @@ _Anything incomplete or worth noting for testing._
 - `/payments/*` returns 501 until P5 (planned). "Pay online" shows that message until then.
 - All pages share one browser tab title until the P5 polish pass (planned).
 - A booked appointment whose time has passed can still be cancelled or paid; the spec doesn't forbid it.
-- The desktop flight looks a little soft in the fast part of the first move (720p source footage).
-- Hero smoothness was measured without a GPU (about 1 ms of script per frame); check it by eye on a real screen.
+- Hero smoothness was measured without a GPU; check it by eye on a real screen.
 - In development with reduced motion on, Framer Motion logs a console notice. Production builds don't.
 - Cloudinary uploads are implemented but untested, because no keys are configured. Local disk storage is tested.
 - A patient can book two different doctors at the same date and time; the spec doesn't forbid it.

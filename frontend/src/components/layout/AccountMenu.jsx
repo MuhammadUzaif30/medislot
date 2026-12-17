@@ -16,7 +16,7 @@ const LINKS = [
 ];
 
 /** Desktop account menu: a button that opens a short list of links. */
-export function AccountMenu({ overHero }) {
+export function AccountMenu() {
   const { data: user } = useQuery(meQuery);
   const logOut = useLogOut();
   const [open, setOpen] = useState(false);
@@ -59,10 +59,7 @@ export function AccountMenu({ overHero }) {
         aria-controls={listId}
         data-testid="nav-account"
         onClick={() => setOpen(!open)}
-        className={cx(
-          'flex h-11 items-center gap-2.5 rounded-control pr-2 pl-1.5 text-sm font-medium transition',
-          overHero ? 'hover:bg-sand-50/12' : 'hover:bg-sand-100',
-        )}
+        className="flex h-11 items-center gap-2.5 rounded-control pr-2 pl-1.5 text-sm font-medium transition hover:bg-sand-100"
       >
         <span className="size-8 overflow-hidden rounded-full bg-teal-50">
           {user && <img src={imageUrl(user.image)} alt="" className="size-full object-cover" />}

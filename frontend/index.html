@@ -3,31 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#072B2A" />
+    <meta name="theme-color" content="#FBF8F3" />
     <meta
       name="description"
       content="Find a trusted specialist, see every open slot for the week and book in under a minute with MediSlot."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MediSlot: your doctor, on your schedule</title>
-    <script>
-      // The first hero image is the landing page's largest paint, so fetch it before the app loads.
-      // Keep the widths and sizes in step with components/landing/HeroImage.jsx.
-      if (location.pathname === '/') {
-        var hero = document.createElement('link');
-        hero.rel = 'preload';
-        hero.as = 'image';
-        hero.type = 'image/avif';
-        hero.imageSrcset = [960, 1600, 2560]
-          .map(function (w) {
-            return '/hero/angle-0-' + w + '.avif ' + w + 'w';
-          })
-          .join(', ');
-        hero.imageSizes = '(max-width: 767px) 60vh, max(100vw, 177vh)';
-        hero.fetchPriority = 'high';
-        document.head.appendChild(hero);
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>
