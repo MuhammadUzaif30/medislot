@@ -22,26 +22,17 @@ export function crossfade(timeline, select) {
     const begin = isFirst ? 0 : i - FADE; // already moving as it fades in
     const duration = i + 1 - begin;
 
-    if (scene.video) {
-      const video = media[i].querySelector('video');
-      const clip = { time: 0 };
-      const onUpdate = () => {
-        if (video.duration) video.currentTime = clip.time * video.duration;
-      };
-      timeline.to(clip, { time: 1, duration, onUpdate }, begin);
-    } else {
-      timeline.fromTo(
-        media[i],
-        { scale: 1, xPercent: 0, yPercent: 0 },
-        {
-          scale: ZOOM,
-          xPercent: () => drift(focusOf(scene).x),
-          yPercent: () => drift(focusOf(scene).y),
-          duration,
-        },
-        begin,
-      );
-    }
+    timeline.fromTo(
+      media[i],
+      { scale: 1, xPercent: 0, yPercent: 0 },
+      {
+        scale: ZOOM,
+        xPercent: () => drift(focusOf(scene).x),
+        yPercent: () => drift(focusOf(scene).y),
+        duration,
+      },
+      begin,
+    );
     if (!isFirst) {
       timeline.fromTo(layers[i], { autoAlpha: 0 }, { autoAlpha: 1, duration: FADE }, begin);
     }

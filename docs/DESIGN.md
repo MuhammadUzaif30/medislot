@@ -64,37 +64,30 @@ Generous whitespace, few colours and confident typography. Photography from the 
 **Assets:** `assets-raw/hero/angle-0.jpg` … `angle-4.jpg` (2K JPGs of the same hospital).
 `npm run hero` (`scripts/process-hero.mjs`, using sharp) outputs AVIF + WebP at widths 960, 1600 and 2560 to `frontend/public/hero/`. It never modifies the originals.
 
-**Two versions** (copy, progress rail and "Skip intro" are the same in both):
-- **Flight** (at least 768px wide and 5:4 or wider): one continuous drone shot scrubbed by the scroll position, forwards and backwards, with no fades between scenes. It flies from the city view (angle-0) to the courtyard side (angle-1) and round to the corner (angle-2), then keeps pushing in on the sharp angle-2 photo towards the entrance. Scenes 3 and 4 align right here, because the entrance ends up on the left.
-  - `npm run hero:flight` (`scripts/process-flight.mjs`, needs ffmpeg) joins the clips in `assets-raw/hero/video/` into `frontend/public/hero/flight.{mp4,webm}`.
-  - The video downloads after the first photo has loaded. If it fails, the hero stays on its photos.
-- **Crossfade** (portrait screens, phones and data-saver visitors): one photo per scene, as described below. No video is downloaded.
+**Two versions** (copy, timeline and "Skip intro" are the same in both):
+- **Flight** (at least 768px wide and 5:4 or wider): one continuous drone shot that follows the scroll position, forwards and backwards, with no fades. It flies from the city view (angle-0) to the courtyard side (angle-1) and round to the corner (angle-2), where the hero ends.
+  - It is a flipbook, not a video: `npm run hero:flight` (`scripts/process-flight.mjs`, needs ffmpeg) cuts the clips in `assets-raw/hero/video/` into 191 frames, evenly spaced by distance travelled, and packs them into `frontend/public/hero/flight.bin`. `flipbook.js` draws them on a canvas and blends neighbours, so every screen refresh shows a new picture.
+  - It downloads after the first photo has loaded and can be used once every 8th frame has arrived. If it fails, the hero stays on its photo.
+- **Crossfade** (portrait screens, phones and data-saver visitors): one photo per scene with a slow zoom (1.0 → 1.14) and a crossfade over the last ~18%. The flight is not downloaded.
 
 **Behaviour:**
-- A full-viewport section pinned with GSAP ScrollTrigger for about 500vh of scroll, with Lenis smooth scrolling.
-- Crossfade: 5 scenes, one per image. Within each scene the image does a slow Ken Burns zoom (scale 1.0 → 1.14) and drifts toward its focus point.
-- Crossfade: in the last ~18% of each scene, it crossfades into the next image (a slight blur 0 → 4px on the outgoing image) while the text swaps.
-- The scene config is data-driven, e.g. `{ id, image, video?, focus: {x, y}, mobileFocus: {x, y}, align, eyebrow, title, body, cta? }`. A scene with `video` scrubs `video.currentTime` instead of the zoom, so clips can be dropped in later with no rewrite.
+- A full-viewport section pinned with GSAP ScrollTrigger for about 440vh of scroll, with Lenis smooth scrolling. The timeline follows Lenis directly, with no second smoothing.
+- The scene list is data-driven (`hero-scenes.js`); each scene has its own composition in `HeroCopy.jsx`.
 - **Text:**
-  - Sits on a soft gradient scrim (ink-900 at 55% → 0) on the side it's aligned to, never a heavy box.
-  - Title in Fraunces in sand-50, body in Hanken in sand-100.
-  - Lines reveal with an 8px rise and staggered words for the title.
-- A thin progress rail with 5 ticks sits on the right edge, showing the current scene.
+  - Display type in Fraunces, sand-50, with the key phrase in teal-300 italics. Body in Hanken, sand-100.
+  - Lines slide up from behind an invisible edge (950ms, staggered) when their scene arrives and carry on up (300ms) when it leaves. Scrolling back reverses this. Copy drifts up slightly with the scroll.
+  - Sits on teal-950 shading that fades out across the picture, never a box.
+- A timeline along the bottom names the 4 scenes; each line fills as its part plays, and clicking one goes there.
 - A "Skip intro" link is keyboard-focusable and jumps past the hero.
-- **Performance:**
-  - preload `angle-0` (`fetchpriority="high"`, it's the LCP image);
-  - lazy-load the rest once the hero mounts;
-  - choose the image width from the viewport;
-  - render no layout shift.
+- **Performance:** preload `angle-0` (`fetchpriority="high"`), load everything else after it, choose the image width from the viewport, and render no layout shift.
 - **Reduced motion:** a static `angle-0` with the scene-0 copy and CTA; the other scene texts follow as normal stacked sections.
 
-| Scene | Image | focus (x, y) | mobileFocus | align | Copy |
-|---|---|---|---|---|---|
-| 0 | angle-0 (far city) | 0.65, 0.60 | 0.68, 0.62 | left, top (over the sky) | eyebrow: "Doctor appointments, simplified" · title: **MediSlot** · body: "Your doctor, *on your schedule*. Book trusted specialists in under a minute." |
-| 1 | angle-1 (courtyard side) | 0.50, 0.55 | 0.52, 0.55 | left | title: "Find the right specialist" · body: "Six specialities. Verified doctors. Filter in one tap." |
-| 2 | angle-2 (orbit) | 0.55, 0.55 | 0.55, 0.55 | right | title: "Real availability, no phone calls" · body: "See every open slot for the week and pick the one that fits your day." |
-| 3 | angle-3 (main entrance) | 0.45, 0.60 | 0.42, 0.60 | left | title: "Book in seconds. Pay securely." · body: "Confirm your slot and pay online with Stripe — now or later from your appointments." |
-| 4 | angle-4 (entrance close) | 0.45, 0.55 | 0.45, 0.58 | left, bottom | title: "We're ready when you are." · CTA primary: **Book an appointment** → /doctors · secondary: Browse specialities → #specialities |
+| Scene | Photo (crossfade) | Composition |
+|---|---|---|
+| 0 Welcome | angle-0 | **MediSlot** as a wordmark across the page, rising letter by letter · "Your doctor, *on your schedule*." · button: Find a doctor |
+| 1 Specialists | angle-1 | "Find the right …", where scrolling rolls through the six specialities · "Six specialities. Verified doctors. Filter in one tap." |
+| 2 Availability | angle-2 | "Real availability, *no phone calls*" beside a booking card that picks a time and confirms as you scroll (decorative, hidden from screen readers) |
+| 3 Book | angle-4 | "We're ready when *you* are." · CTA primary: **Book an appointment** → /doctors · secondary: Browse specialities → #specialities |
 
 The navbar is transparent with sand-50 text over the hero, and becomes a solid sand-50 bar with a hairline border after the hero.
 

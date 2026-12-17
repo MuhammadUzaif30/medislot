@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { crossfade } from './crossfade.js';
-import { HeroImage } from './HeroImage.jsx';
-import { HeroScrim } from './HeroScrim.jsx';
 import { HERO_SCENES } from './hero-scenes.js';
+import { HeroImage } from './HeroImage.jsx';
+import { HeroShade } from './HeroShade.jsx';
 import { HeroStage } from './HeroStage.jsx';
 import { usePinnedScroll } from './usePinnedScroll.js';
 
@@ -11,36 +11,6 @@ const focusVars = ({ focus, mobileFocus }) => ({
   '--focus': `${focus.x * 100}% ${focus.y * 100}%`,
   '--mobile-focus': `${mobileFocus.x * 100}% ${mobileFocus.y * 100}%`,
 });
-
-function SceneMedia({ scene, priority, onReady }) {
-  const position = focusVars(scene);
-  const className =
-    'absolute inset-0 size-full object-cover object-(--mobile-focus) md:object-(--focus)';
-
-  if (scene.video) {
-    return (
-      <video
-        src={scene.video}
-        poster={`/hero/${scene.image}-1600.webp`}
-        muted
-        playsInline
-        preload="auto"
-        style={position}
-        className={className}
-      />
-    );
-  }
-  return (
-    <HeroImage
-      name={scene.image}
-      priority={priority}
-      loading="eager"
-      onLoad={onReady}
-      style={position}
-      className={className}
-    />
-  );
-}
 
 /** One photo per scene, for portrait screens and data-saver visitors. Wide screens get HeroFlight. */
 export function HeroCrossfade() {
@@ -59,14 +29,17 @@ export function HeroCrossfade() {
           <div data-hero="media" className="absolute inset-0 will-change-transform">
             {/* Later photos wait until the first has painted */}
             {(index === 0 || firstReady) && (
-              <SceneMedia
-                scene={scene}
+              <HeroImage
+                name={scene.image}
                 priority={index === 0}
-                onReady={index === 0 ? () => setFirstReady(true) : undefined}
+                loading="eager"
+                onLoad={index === 0 ? () => setFirstReady(true) : undefined}
+                style={focusVars(scene)}
+                className="absolute inset-0 size-full object-cover object-(--mobile-focus) md:object-(--focus)"
               />
             )}
             {/* Always present, because the timeline looks it up once; its photo loads later */}
-            {!scene.video && index < HERO_SCENES.length - 1 && (
+            {index < HERO_SCENES.length - 1 && (
               <div
                 data-hero="blur"
                 className="absolute inset-0 bg-cover bg-(position:--mobile-focus) opacity-0 will-change-[opacity] md:bg-(position:--focus)"
@@ -77,7 +50,7 @@ export function HeroCrossfade() {
               />
             )}
           </div>
-          <HeroScrim align={scene.align} valign={scene.valign} />
+          <HeroShade side={scene.shade} />
         </div>
       ))}
     </HeroStage>

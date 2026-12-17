@@ -50,8 +50,8 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Headings use `heading-lg` (titles) or `heading-sm` (cards) plus a size: `text-h1`, `text-h2`, `text-h3`, `text-h4`. Page width is `container-page`. Wrap dark areas in `on-dark` for the light focus ring.
 - Base components are in `components/ui/`. Use `useToast()` for toasts and `StateMessage` for empty and error states.
 - API reads are query definitions in `lib/queries.js`. `imageUrl()` and `errorMessage()` are in `lib/api.js`.
-- Hero copy and framing are edited in `components/landing/hero-scenes.js`; the desktop flight's timing and push-in are in `hero-flight.js`.
-- `npm run hero:flight` rebuilds the hero video and is only needed if the clips in `assets-raw/hero/video` change. Needs ffmpeg with libx264 and libvpx-vp9 (set `FFMPEG_PATH` if it isn't on the PATH).
+- Hero scenes are listed in `components/landing/hero-scenes.js`; their layouts are in `HeroCopy.jsx`. Edit both to change copy.
+- `npm run hero:flight` rebuilds the hero flight (about 8 minutes) and is only needed if the clips in `assets-raw/hero/video` change. Needs ffmpeg (set `FFMPEG_PATH` if it isn't on the PATH).
 
 ## Decisions
 _Record any choice not fixed by the docs: what was chosen and why (one line each)._
@@ -78,13 +78,14 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - Tailwind CSS 4, configured in CSS. `frontend` is now a workspace and part of `npm run dev`.
 - Added a public `GET /api/stats` (counts of doctors, specialities and appointments) for the landing stats band; SPEC §5 has no public source for them.
 - Desktop hero reworked after P2 at the user's request: one continuous scroll-scrubbed drone shot instead of crossfades (DESIGN.md §6). The footage was generated with Kling 4.0 from the original photos.
-- Only two of the four camera moves could be generated for free, so the second half is a push-in on the angle-2 photo. angle-3 and angle-4 appear only in the crossfade version.
-- The video is fetched whole before it is shown, because seeking in a streamed file stalls.
+- Only two of the four camera moves could be generated for free, so the desktop hero ends at the corner view (angle-2). A zoom that stood in for the rest was removed at the user's request, and 5 scenes became 4.
+- The flight is drawn from separate frames, not a video. Seeking a video took 41 ms per step (93 ms at worst) and showed a new picture on only 15–40% of refreshes while scrolling; frames manage all of them. The cost is size: 15 MB, wide screens only.
+- Frames are spaced by distance travelled, because the source clips speed up about 5× and then stand still for the last third.
 - Hero crossfade blur (portrait screens): the outgoing photo fades to a small pre-blurred copy instead of animating `filter`. It looks the same, halves the frame cost and keeps to "animate transform and opacity only".
-- Hero copy changes when a scene becomes active rather than being scrubbed, so text is never left half faded when scrolling stops.
-- Tabbing to a button in a later hero scene scrolls to that scene. Progress rail ticks are buttons.
-- Besides the side gradient, the hero has a soft radial shade behind the copy and light shading at the screen edges, for contrast over the bright façade.
-- On phones the middle scenes place copy at the bottom, clear of the building.
+- Hero copy changes when a scene becomes active rather than being scrubbed, so text is never left half hidden when scrolling stops.
+- Tabbing to a button in a later hero scene scrolls to that scene. Timeline entries are buttons.
+- Hero shading is teal-950 rather than ink, strongest behind the copy and clear elsewhere.
+- On phones the hero copy sits at the bottom, clear of the building.
 - Coral buttons use ink-900 text and status badges use ink-900 text with a coloured dot, because lighter or coloured text fails AA.
 - "Top doctors" are the 8 most experienced doctors who are available.
 - The "<60 seconds to book" figure is fixed copy. Testimonials carry a line saying they are illustrative.

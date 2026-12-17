@@ -2,7 +2,7 @@ import { cx } from '../../lib/cx.js';
 import { Emphasis } from './Emphasis.jsx';
 import { HeroCta } from './HeroCta.jsx';
 import { HeroImage } from './HeroImage.jsx';
-import { HeroScrim } from './HeroScrim.jsx';
+import { HeroShade } from './HeroShade.jsx';
 import { HERO_SCENES } from './hero-scenes.js';
 
 const [welcome, ...rest] = HERO_SCENES;
@@ -24,10 +24,9 @@ export function HeroStatic() {
           className="absolute inset-0 size-full object-cover object-[68%_62%] md:object-[65%_60%]"
         />
         <div aria-hidden="true">
-          <HeroScrim align={welcome.align} valign={welcome.valign} />
+          <HeroShade side={welcome.shade} />
         </div>
-        <div className="container-page relative pt-28 pb-16 lg:pt-32">
-          <p className="label mb-5 text-sand-50">{welcome.eyebrow}</p>
+        <div className="container-page relative mt-auto pt-28 pb-16">
           <h1 className="heading-lg text-hero tracking-[-0.03em] text-sand-50">{welcome.title}</h1>
           <p className="mt-6 mb-8 max-w-[34ch] text-lg text-sand-100">
             <Emphasis text={welcome.body} />
@@ -46,7 +45,9 @@ export function HeroStatic() {
               className="aspect-3/2 w-full rounded-panel object-cover md:col-span-7"
             />
             <div className={cx('md:col-span-5', index % 2 === 1 && 'md:-order-1')}>
-              <h2 className="heading-lg text-h2">{scene.title}</h2>
+              <h2 className="heading-lg text-h2">
+                <Emphasis text={scene.title} />
+              </h2>
               {scene.body && <p className="mt-4 max-w-[42ch] text-ink-600">{scene.body}</p>}
             </div>
           </section>
