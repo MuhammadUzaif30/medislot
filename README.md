@@ -10,7 +10,7 @@ It was built for a university Software Quality Engineering project.
 
 | Patient website                                                               | Booking                                                                                 | Admin dashboard                                                                           |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| ![The doctors page with speciality filters](docs/screens/p3/doctors-1440.jpg) | ![A doctor's page with dates, times and a booking bar](docs/screens/p3/doctor-1440.jpg) | ![The admin dashboard with figures and a chart](docs/screens/p4/admin-dashboard-1440.jpg) |
+| ![The doctors page with speciality filters](docs/screens/p5/doctors-1440.jpg) | ![A doctor's page with dates, times and a booking bar](docs/screens/p5/doctor-1440.jpg) | ![The admin dashboard with figures and a chart](docs/screens/p4/admin-dashboard-1440.jpg) |
 
 ## What you need
 

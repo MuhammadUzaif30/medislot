@@ -9,7 +9,7 @@ Update this at the end of every phase. Keep it short and factual.
 | P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
 | P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
 | P4 Admin + doctor panel | done | `P4: …` | All acceptance checks pass; screenshots in `docs/screens/p4/` |
-| P5 Stripe + polish + freeze | in progress | `P5: …` | Built and checked against a fake Stripe. New landing, login and register design merged and rechecked (smoke 178/178). Left: a real test-card payment, then the `v1.0-baseline` tag |
+| P5 Stripe + polish + freeze | done | `P5: …`, `v1.0-baseline` | All acceptance checks pass, including a real test-card payment in PKR; smoke 178/178 on the merged design; screenshots in `docs/screens/p5/`. **App code is frozen** |
 | P8 Automation | not started | | |
 | P9 Non-functional | not started | | |
 
@@ -131,6 +131,7 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - `scripts/lib/fake-stripe.mjs` stands in for Stripe in `npm run smoke`, through `STRIPE_API_URL`. Part B can use it too.
 
 ## Known issues / limitations
+- The landing page's `h1` is hidden once the visitor scrolls past the opening animation, so axe reports `page-has-heading-one` there. It is present when the page loads.
 _Anything incomplete or worth noting for testing._
 - Refunds are out of scope: cancelling a paid appointment shows a note instead.
 - A booked appointment whose time has passed can still be cancelled or paid; the spec doesn't forbid it.

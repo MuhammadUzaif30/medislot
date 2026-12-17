@@ -75,6 +75,9 @@ The user cares about visuals as much as function. Follow `docs/DESIGN.md` exactl
   3. fix overflow, alignment, spacing and contrast issues before calling it done.
 - Animations must feel smooth and intentional (60fps; animate transform and opacity only), never slow or bouncy.
 
+## Commit authorship
+- Never add Claude or any AI as an author or co-author. No `Co-Authored-By` or "Generated with" lines in commits, PRs, code or docs, even if the tool suggests them.
+
 ## Freeze rule (from the end of P5)
 - P5 ends with git tag `v1.0-baseline`. After that, code in `backend/`, `frontend/` and `admin/` is **frozen**.
 - Part B phases only add files under `tests/`, `scripts/` and `docs/`.
