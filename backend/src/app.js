@@ -10,7 +10,7 @@ import { adminRouter } from './routes/admin.js';
 import { appointmentsRouter } from './routes/appointments.js';
 import { doctorPanelRouter } from './routes/doctorPanel.js';
 import { doctorsRouter } from './routes/doctors.js';
-import { paymentsRouter } from './routes/payments.js';
+import { paymentsRouter, webhookRouter } from './routes/payments.js';
 import { usersRouter } from './routes/users.js';
 import { BACKEND_ROOT, env } from './utils/env.js';
 import { respond } from './utils/respond.js';
@@ -26,6 +26,7 @@ export function createApp() {
   app.use('/static', express.static(path.join(BACKEND_ROOT, 'public'), { maxAge: '1d' }));
   app.use('/uploads', express.static(env.UPLOAD_DIR, { maxAge: '1h', index: false }));
 
+  app.use('/api/payments/webhook', webhookRouter);
   app.use(express.json({ limit: '100kb' }));
   app.use(rejectOperators);
 

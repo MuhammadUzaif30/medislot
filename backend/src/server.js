@@ -1,6 +1,6 @@
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './utils/db.js';
-import { cloudinaryEnabled, env } from './utils/env.js';
+import { cloudinaryEnabled, env, stripeEnabled } from './utils/env.js';
 
 try {
   await connectDb();
@@ -17,6 +17,9 @@ const server = createApp().listen(env.PORT, (error) => {
   }
   console.log(`MediSlot API on http://localhost:${env.PORT}`);
   console.log(`Image storage: ${cloudinaryEnabled ? 'Cloudinary' : 'local disk'}`);
+  console.log(
+    `Online payment: ${stripeEnabled ? 'Stripe test mode' : 'off (no STRIPE_SECRET_KEY)'}`,
+  );
 });
 
 function shutdown() {

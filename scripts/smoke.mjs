@@ -10,7 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
+import Stripe from 'stripe';
 import { addDays, clinicNow, DAY_SLOTS } from '../backend/src/utils/slots.js';
+import { startFakeStripe } from './lib/fake-stripe.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const LOGIN_LIMIT = 10;
@@ -18,6 +20,7 @@ const ADMIN = { email: 'admin@medislot.test', password: 'Admin@1234' };
 const DOCTOR = { email: 'ayesha.siddiqui@medislot.test', password: 'Doctor@1234' };
 const PATIENT = { email: 'patient1@medislot.test', password: 'Patient@1234' };
 const NEW_PATIENT = { name: 'Smoke Tester', email: 'smoke@medislot.test', password: 'Smoke1234' };
+const WEBHOOK_SECRET = 'whsec_smoke';
 const UNKNOWN_ID = '0'.repeat(24);
 
 // ---------------------------------------------------------------- test harness
@@ -407,11 +410,98 @@ async function testBooking(tokens, { doctor, unavailable }) {
   return id;
 }
 
-async function testPayments(token) {
-  section('Payments (stubbed until P5)');
-  await expectStatus(501, 'checkout', 'POST', `/payments/checkout/${UNKNOWN_ID}`, { token });
-  await expectStatus(501, 'verify', 'GET', '/payments/verify?session_id=x', { token });
-  await expectStatus(501, 'webhook', 'POST', '/payments/webhook', { body: {} });
+async function testPayments(tokens, { doctor }, cancelledId, fakeStripe) {
+  section('Payments (against a fake Stripe)');
+  const { patient: token, newPatient } = tokens;
+  const bookAt = async (slotTime) => {
+    const body = { docId: doctor._id, slotDate: addDays(clinicNow().date, 4), slotTime };
+    return (await api('POST', '/appointments', { token, body })).data.appointment;
+  };
+  const checkout = (status, label, id, as = token) =>
+    expectStatus(status, label, 'POST', `/payments/checkout/${id}`, { token: as });
+  const verify = (status, label, id, as = token) =>
+    expectStatus(status, label, 'GET', `/payments/verify?session_id=${id}`, { token: as });
+  const find = async (id) =>
+    (await api('GET', '/appointments/mine', { token })).data.appointments.find((a) => a._id === id);
+  const latestSession = () => [...fakeStripe.sessions.values()].at(-1);
+
+  await checkout(404, 'pay for an unknown appointment', UNKNOWN_ID);
+  await checkout(400, 'pay with a malformed ID', 'abc');
+  await checkout(409, 'pay for a cancelled appointment', cancelledId, newPatient);
+
+  const booking = await bookAt('10:00');
+  await checkout(403, 'pay for someone else’s appointment', booking._id, newPatient);
+  const first = await checkout(200, 'start checkout', booking._id);
+  const session = latestSession();
+  check('checkout returns the Stripe page', first.data.url === session.url, first.text);
+  check(
+    'Stripe is asked for the fee in paisa',
+    session.currency === 'pkr' && session.amount_total === booking.amount * 100,
+    JSON.stringify(session),
+  );
+  const again = await checkout(200, 'start checkout again', booking._id);
+  check(
+    'an open checkout is reused',
+    again.data.url === first.data.url && fakeStripe.sessions.size === 1,
+  );
+
+  const early = await verify(200, 'verify before paying', session.id);
+  check(
+    'nothing is marked paid yet',
+    early.data.paid === false && early.data.appointment.displayStatus === 'booked',
+  );
+  fakeStripe.pay(session.id);
+  await verify(403, 'verify someone else’s payment', session.id, newPatient);
+  const paid = await verify(200, 'verify after paying', session.id);
+  check(
+    'appointment becomes paid',
+    paid.data.paid === true && paid.data.appointment.displayStatus === 'paid',
+    paid.text,
+  );
+  const repeat = await verify(200, 'verify twice', session.id);
+  check(
+    'verifying twice changes nothing',
+    repeat.data.appointment.paidAt === paid.data.appointment.paidAt,
+  );
+  check('the session ID is not exposed', !paid.text.includes('cs_test_'));
+  await checkout(409, 'pay twice', booking._id);
+  await verify(404, 'verify an unknown session', 'cs_test_unknown');
+  await verify(400, 'verify a malformed session', 'nope');
+
+  const dropped = await bookAt('10:30');
+  await checkout(200, 'start checkout, then cancel', dropped._id);
+  await api('PATCH', `/appointments/${dropped._id}/cancel`, { token });
+  check('cancelling closes the payment page', latestSession().status === 'expired');
+
+  const slow = await bookAt('11:30');
+  await checkout(200, 'start checkout with a slow payment method', slow._id);
+  const slowSession = fakeStripe.payLater(latestSession().id);
+  const waiting = await verify(200, 'verify a payment in progress', slowSession.id);
+  check('it is processing, not paid', waiting.data.processing && !waiting.data.paid);
+  await checkout(409, 'pay again while it is processing', slow._id);
+
+  const hooked = await bookAt('11:00');
+  await checkout(200, 'start checkout for the webhook', hooked._id);
+  const payload = JSON.stringify({
+    id: 'evt_smoke',
+    object: 'event',
+    type: 'checkout.session.completed',
+    data: { object: fakeStripe.pay(latestSession().id) },
+  });
+  const sendHook = (status, label, secret) =>
+    expectStatus(status, label, 'POST', '/payments/webhook', {
+      body: payload,
+      headers: {
+        'stripe-signature': Stripe.webhooks.generateTestHeaderString({ payload, secret }),
+      },
+    });
+  await sendHook(400, 'webhook with a wrong signature', 'whsec_wrong');
+  check('a forged webhook changes nothing', (await find(hooked._id)).displayStatus === 'booked');
+  await sendHook(200, 'webhook', WEBHOOK_SECRET);
+  const afterHook = await find(hooked._id);
+  check('webhook marks the appointment paid', afterHook.displayStatus === 'paid');
+  await sendHook(200, 'webhook delivered twice', WEBHOOK_SECRET);
+  check('a repeat changes nothing', (await find(hooked._id)).paidAt === afterHook.paidAt);
 }
 
 async function testDoctorPanel(tokens, { doctor }, cancelledId) {
@@ -642,6 +732,7 @@ async function waitUntilUp(child) {
 async function main() {
   const uploadDir = await mkdtemp(path.join(os.tmpdir(), 'medislot-smoke-'));
   const port = await freePort();
+  const fakeStripe = await startFakeStripe();
   const secret = 'smoke-test-secret-that-is-long-enough-to-pass';
   const mongoUri = `${process.env.SMOKE_MONGO_URL ?? 'mongodb://127.0.0.1:27017'}/medislot_smoke`;
   // Real environment variables win over backend/.env, so the run is the same on every machine
@@ -658,6 +749,9 @@ async function main() {
     CLOUDINARY_CLOUD_NAME: '',
     CLOUDINARY_API_KEY: '',
     CLOUDINARY_API_SECRET: '',
+    STRIPE_SECRET_KEY: 'sk_test_smoke',
+    STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    STRIPE_API_URL: fakeStripe.url,
   };
   baseUrl = `http://127.0.0.1:${port}`;
 
@@ -686,7 +780,7 @@ async function main() {
     await testProfile(tokens.newPatient);
     const doctors = await testDoctors();
     const cancelledId = await testBooking(tokens, doctors);
-    await testPayments(tokens.patient);
+    await testPayments(tokens, doctors, cancelledId, fakeStripe);
     await testDoctorPanel(tokens, doctors, cancelledId);
     await testAdmin(tokens);
     await testRateLimit();
@@ -698,6 +792,7 @@ async function main() {
       leaks.join('\n        '),
     );
   } finally {
+    fakeStripe.close();
     if (server && server.exitCode === null) {
       server.kill();
       await once(server, 'exit');
