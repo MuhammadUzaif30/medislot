@@ -1,12 +1,7 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cx } from '../../lib/cx.js';
 import { Emphasis } from './Emphasis.jsx';
 import { HeroCta } from './HeroCta.jsx';
-import { HeroScrim } from './HeroScrim.jsx';
-import { HeroImage } from './HeroImage.jsx';
-import { HERO_SCENES } from './hero-scenes.js';
-import { useHeroTimeline } from './useHeroTimeline.js';
 
 const WORD_DELAY_MS = 60;
 
@@ -15,41 +10,6 @@ const VALIGN = {
   center: 'justify-center',
   bottom: 'justify-end pb-24 lg:pb-28',
 };
-
-const focusVars = ({ focus, mobileFocus }) => ({
-  '--focus': `${focus.x * 100}% ${focus.y * 100}%`,
-  '--mobile-focus': `${mobileFocus.x * 100}% ${mobileFocus.y * 100}%`,
-});
-
-function SceneMedia({ scene, priority, onReady }) {
-  const position = focusVars(scene);
-  const className =
-    'absolute inset-0 size-full object-cover object-(--mobile-focus) md:object-(--focus)';
-
-  if (scene.video) {
-    return (
-      <video
-        src={scene.video}
-        poster={`/hero/${scene.image}-1600.webp`}
-        muted
-        playsInline
-        preload="auto"
-        style={position}
-        className={className}
-      />
-    );
-  }
-  return (
-    <HeroImage
-      name={scene.image}
-      priority={priority}
-      loading="eager"
-      onLoad={onReady}
-      style={position}
-      className={className}
-    />
-  );
-}
 
 function SceneCopy({ scene, index, active, onFocus }) {
   const Title = index === 0 ? 'h1' : 'h2';
@@ -149,10 +109,9 @@ function ProgressRail({ scenes, activeIndex, onSelect }) {
   );
 }
 
-/** The pinned scroll scene. Reduced-motion visitors get HeroStatic instead. */
-export function HeroScroll() {
-  const { stageRef, activeIndex, goToScene } = useHeroTimeline(HERO_SCENES);
-  const [firstReady, setFirstReady] = useState(false);
+/** The pinned frame shared by both scrolling heroes: copy, progress rail and skip link. */
+export function HeroStage({ scenes, scroll, variant, children }) {
+  const { stageRef, activeIndex, goToScene } = scroll;
 
   return (
     // GSAP wraps the stage in a spacer, so React needs an outer element of its own to remove
@@ -161,42 +120,13 @@ export function HeroScroll() {
         ref={stageRef}
         aria-label="Introduction"
         data-testid="hero"
+        data-variant={variant}
         data-scene={activeIndex}
         className="on-dark relative h-lvh overflow-hidden bg-teal-950"
       >
-        {HERO_SCENES.map((scene, index) => (
-          <div
-            key={scene.id}
-            data-hero="layer"
-            aria-hidden="true"
-            className={cx('absolute inset-0', index > 0 && 'invisible opacity-0')}
-          >
-            <div data-hero="media" className="absolute inset-0 will-change-transform">
-              {/* Later photos wait until the first has painted */}
-              {(index === 0 || firstReady) && (
-                <SceneMedia
-                  scene={scene}
-                  priority={index === 0}
-                  onReady={index === 0 ? () => setFirstReady(true) : undefined}
-                />
-              )}
-              {/* Always present, because the timeline looks it up once; its photo loads later */}
-              {!scene.video && index < HERO_SCENES.length - 1 && (
-                <div
-                  data-hero="blur"
-                  className="absolute inset-0 bg-cover bg-(position:--mobile-focus) opacity-0 will-change-[opacity] md:bg-(position:--focus)"
-                  style={{
-                    ...focusVars(scene),
-                    backgroundImage: firstReady ? `url(/hero/${scene.image}-blur.webp)` : undefined,
-                  }}
-                />
-              )}
-            </div>
-            <HeroScrim align={scene.align} valign={scene.valign} />
-          </div>
-        ))}
+        {children}
 
-        {HERO_SCENES.map((scene, index) => (
+        {scenes.map((scene, index) => (
           <SceneCopy
             key={scene.id}
             scene={scene}
@@ -207,7 +137,7 @@ export function HeroScroll() {
           />
         ))}
 
-        <ProgressRail scenes={HERO_SCENES} activeIndex={activeIndex} onSelect={goToScene} />
+        <ProgressRail scenes={scenes} activeIndex={activeIndex} onSelect={goToScene} />
 
         <div className="container-page pointer-events-none absolute inset-x-0 top-0 flex h-svh items-end justify-end pb-5">
           <Link

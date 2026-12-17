@@ -50,7 +50,8 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - Headings use `heading-lg` (titles) or `heading-sm` (cards) plus a size: `text-h1`, `text-h2`, `text-h3`, `text-h4`. Page width is `container-page`. Wrap dark areas in `on-dark` for the light focus ring.
 - Base components are in `components/ui/`. Use `useToast()` for toasts and `StateMessage` for empty and error states.
 - API reads are query definitions in `lib/queries.js`. `imageUrl()` and `errorMessage()` are in `lib/api.js`.
-- Hero copy, framing and optional `video` clips are edited in `components/landing/hero-scenes.js`.
+- Hero copy and framing are edited in `components/landing/hero-scenes.js`; the desktop flight's timing and push-in are in `hero-flight.js`.
+- `npm run hero:flight` rebuilds the hero video and is only needed if the clips in `assets-raw/hero/video` change. Needs ffmpeg with libx264 and libvpx-vp9 (set `FFMPEG_PATH` if it isn't on the PATH).
 
 ## Decisions
 _Record any choice not fixed by the docs: what was chosen and why (one line each)._
@@ -76,7 +77,10 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 **P2**
 - Tailwind CSS 4, configured in CSS. `frontend` is now a workspace and part of `npm run dev`.
 - Added a public `GET /api/stats` (counts of doctors, specialities and appointments) for the landing stats band; SPEC §5 has no public source for them.
-- Hero crossfade blur: the outgoing photo fades to a small pre-blurred copy instead of animating `filter`. It looks the same, halves the frame cost and keeps to "animate transform and opacity only".
+- Desktop hero reworked after P2 at the user's request: one continuous scroll-scrubbed drone shot instead of crossfades (DESIGN.md §6). The footage was generated with Kling 4.0 from the original photos.
+- Only two of the four camera moves could be generated for free, so the second half is a push-in on the angle-2 photo. angle-3 and angle-4 appear only in the crossfade version.
+- The video is fetched whole before it is shown, because seeking in a streamed file stalls.
+- Hero crossfade blur (portrait screens): the outgoing photo fades to a small pre-blurred copy instead of animating `filter`. It looks the same, halves the frame cost and keeps to "animate transform and opacity only".
 - Hero copy changes when a scene becomes active rather than being scrubbed, so text is never left half faded when scrolling stops.
 - Tabbing to a button in a later hero scene scrolls to that scene. Progress rail ticks are buttons.
 - Besides the side gradient, the hero has a soft radial shade behind the copy and light shading at the screen edges, for contrast over the bright façade.
@@ -90,6 +94,7 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 _Anything incomplete or worth noting for testing._
 - `/payments/*` returns 501 until P5 (planned).
 - `/doctors`, `/login` and `/register` show the 404 page until P3 (planned).
+- The desktop flight looks a little soft in the fast part of the first move (720p source footage).
 - Hero smoothness was measured without a GPU (about 1 ms of script per frame); check it by eye on a real screen.
 - In development with reduced motion on, Framer Motion logs a console notice. Production builds don't.
 - Cloudinary uploads are implemented but untested, because no keys are configured. Local disk storage is tested.

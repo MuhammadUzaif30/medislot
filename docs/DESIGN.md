@@ -64,10 +64,16 @@ Generous whitespace, few colours and confident typography. Photography from the 
 **Assets:** `assets-raw/hero/angle-0.jpg` … `angle-4.jpg` (2K JPGs of the same hospital).
 `npm run hero` (`scripts/process-hero.mjs`, using sharp) outputs AVIF + WebP at widths 960, 1600 and 2560 to `frontend/public/hero/`. It never modifies the originals.
 
+**Two versions** (copy, progress rail and "Skip intro" are the same in both):
+- **Flight** (at least 768px wide and 5:4 or wider): one continuous drone shot scrubbed by the scroll position, forwards and backwards, with no fades between scenes. It flies from the city view (angle-0) to the courtyard side (angle-1) and round to the corner (angle-2), then keeps pushing in on the sharp angle-2 photo towards the entrance. Scenes 3 and 4 align right here, because the entrance ends up on the left.
+  - `npm run hero:flight` (`scripts/process-flight.mjs`, needs ffmpeg) joins the clips in `assets-raw/hero/video/` into `frontend/public/hero/flight.{mp4,webm}`.
+  - The video downloads after the first photo has loaded. If it fails, the hero stays on its photos.
+- **Crossfade** (portrait screens, phones and data-saver visitors): one photo per scene, as described below. No video is downloaded.
+
 **Behaviour:**
 - A full-viewport section pinned with GSAP ScrollTrigger for about 500vh of scroll, with Lenis smooth scrolling.
-- 5 scenes, one per image. Within each scene the image does a slow Ken Burns zoom (scale 1.0 → 1.14) and drifts toward its focus point.
-- In the last ~18% of each scene, it crossfades into the next image (a slight blur 0 → 4px on the outgoing image) while the text swaps.
+- Crossfade: 5 scenes, one per image. Within each scene the image does a slow Ken Burns zoom (scale 1.0 → 1.14) and drifts toward its focus point.
+- Crossfade: in the last ~18% of each scene, it crossfades into the next image (a slight blur 0 → 4px on the outgoing image) while the text swaps.
 - The scene config is data-driven, e.g. `{ id, image, video?, focus: {x, y}, mobileFocus: {x, y}, align, eyebrow, title, body, cta? }`. A scene with `video` scrubs `video.currentTime` instead of the zoom, so clips can be dropped in later with no rewrite.
 - **Text:**
   - Sits on a soft gradient scrim (ink-900 at 55% → 0) on the side it's aligned to, never a heavy box.
