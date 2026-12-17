@@ -1,15 +1,23 @@
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useLogOut } from '../../hooks/useLogOut.js';
+import { useSession } from '../../hooks/useSession.js';
 import { cx } from '../../lib/cx.js';
 import { Button } from '../ui/Button.jsx';
 import { Dialog } from '../ui/Dialog.jsx';
+import { AccountMenu } from './AccountMenu.jsx';
 import { Logo } from './Logo.jsx';
 
 const LINKS = [
   { to: '/doctors', label: 'Doctors', testId: 'nav-doctors' },
   { to: '/#specialities', label: 'Specialities', testId: 'nav-specialities' },
   { to: '/#how-it-works', label: 'How it works', testId: 'nav-how-it-works' },
+];
+
+const ACCOUNT_LINKS = [
+  { to: '/appointments', label: 'My appointments', testId: 'nav-appointments' },
+  { to: '/profile', label: 'Profile', testId: 'nav-profile' },
 ];
 
 /** True while the landing hero is still behind the bar. */
@@ -35,6 +43,9 @@ export function Navbar() {
   const overHero = useOverHero(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const { isLoggedIn } = useSession();
+  const logOut = useLogOut();
+  const menuLinks = isLoggedIn ? [...LINKS, ...ACCOUNT_LINKS] : LINKS;
 
   return (
     <header
@@ -74,14 +85,18 @@ export function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button
-            to="/login"
-            size="sm"
-            variant={overHero ? 'inverse' : 'secondary'}
-            data-testid="nav-login"
-          >
-            Log in
-          </Button>
+          {isLoggedIn ? (
+            <AccountMenu overHero={overHero} />
+          ) : (
+            <Button
+              to="/login"
+              size="sm"
+              variant={overHero ? 'inverse' : 'secondary'}
+              data-testid="nav-login"
+            >
+              Log in
+            </Button>
+          )}
         </div>
 
         <button
@@ -105,7 +120,7 @@ export function Navbar() {
         testId="nav-menu"
       >
         <ul className="mt-2">
-          {LINKS.map(({ to, label, testId }) => (
+          {menuLinks.map(({ to, label, testId }) => (
             <li key={to} className="border-b border-sand-200">
               <Link
                 to={to}
@@ -118,19 +133,33 @@ export function Navbar() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 grid grid-cols-2 gap-3">
+        {isLoggedIn ? (
           <Button
-            to="/login"
             variant="secondary"
-            onClick={closeMenu}
-            data-testid="nav-login-mobile"
+            className="mt-8 w-full"
+            onClick={() => {
+              closeMenu();
+              logOut();
+            }}
+            data-testid="nav-logout-mobile"
           >
-            Log in
+            Log out
           </Button>
-          <Button to="/register" onClick={closeMenu} data-testid="nav-register-mobile">
-            Create account
-          </Button>
-        </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            <Button
+              to="/login"
+              variant="secondary"
+              onClick={closeMenu}
+              data-testid="nav-login-mobile"
+            >
+              Log in
+            </Button>
+            <Button to="/register" onClick={closeMenu} data-testid="nav-register-mobile">
+              Create account
+            </Button>
+          </div>
+        )}
       </Dialog>
     </header>
   );

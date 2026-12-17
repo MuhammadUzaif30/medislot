@@ -7,7 +7,7 @@ Update this at the end of every phase. Keep it short and factual.
 |---|---|---|---|
 | P1 Foundation + backend | done | `P1: …` | All acceptance checks pass; smoke 146/146 (148 since P2) |
 | P2 Design system + landing | done | `P2: …` | All acceptance checks pass; screenshots in `docs/screens/p2/` |
-| P3 Patient app | not started | | |
+| P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
 | P4 Admin + doctor panel | not started | | |
 | P5 Stripe + polish + freeze | not started | | |
 | P8 Automation | not started | | |
@@ -52,6 +52,11 @@ Kamran Malik (Gastroenterologist) is the doctor seeded as unavailable.
 - API reads are query definitions in `lib/queries.js`. `imageUrl()` and `errorMessage()` are in `lib/api.js`.
 - Hero copy and framing are edited in `components/landing/hero-scenes.js`; the desktop flight's timing and push-in are in `hero-flight.js`.
 - `npm run hero:flight` rebuilds the hero video and is only needed if the clips in `assets-raw/hero/video` change. Needs ffmpeg with libx264 and libvpx-vp9 (set `FFMPEG_PATH` if it isn't on the PATH).
+- Login state is in `lib/session.js` (read it with `useSession()`); `lib/api.js` attaches the token and ends the session when the API refuses it. Put pages that need a login under `RequireAuth` in `App.jsx`.
+- Queries for the patient's own data start with `PRIVATE_KEY`, so they are cleared on logout.
+- Form rules are in `lib/validation.js` (same messages as the API). `showServerErrors()` puts API field errors next to their inputs. A field's message has the id `<input id>-message`, e.g. `login-email-message`.
+- Clinic dates and times are in `lib/schedule.js`.
+- P5 Stripe: the `pay` mutation in `pages/Appointments.jsx` already calls `/payments/checkout/:id`; add the redirect in `onSuccess`, and the `/payments/verify` call on return.
 
 ## Decisions
 _Record any choice not fixed by the docs: what was chosen and why (one line each)._
@@ -90,10 +95,23 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - The "<60 seconds to book" figure is fixed copy. Testimonials carry a line saying they are illustrative.
 - Playwright and axe-core are root dev dependencies now, for UI checks. Part B uses them too.
 
+**P3**
+- The token is kept in `localStorage`, so a login survives a reload and logging out applies to every tab.
+- Login goes to the page that asked for it, otherwise /appointments. Registering goes to /doctors. Logging out of a protected page goes to the home page.
+- Choosing a time doesn't need a login; the date and time are kept through login or registration.
+- The speciality filter runs in the browser on the loaded list, and is stored in the address (`?speciality=`).
+- Only free times are shown. The date starts on tomorrow once today's last slot has started.
+- The related-doctors row lists the same speciality first, then other available doctors, because there are only two per speciality.
+- /appointments has two groups: "Coming up" (soonest first) and "Past and cancelled" (latest first).
+- Profile photos are cropped to a 512px square JPEG in the browser. The 2 MB and file type rules apply to the chosen file.
+- The email can't be changed on the profile, because the API doesn't accept it.
+- Pages other than the landing page load on demand, to keep the landing page light.
+
 ## Known issues / limitations
 _Anything incomplete or worth noting for testing._
-- `/payments/*` returns 501 until P5 (planned).
-- `/doctors`, `/login` and `/register` show the 404 page until P3 (planned).
+- `/payments/*` returns 501 until P5 (planned). "Pay online" shows that message until then.
+- All pages share one browser tab title until the P5 polish pass (planned).
+- A booked appointment whose time has passed can still be cancelled or paid; the spec doesn't forbid it.
 - The desktop flight looks a little soft in the fast part of the first move (720p source footage).
 - Hero smoothness was measured without a GPU (about 1 ms of script per frame); check it by eye on a real screen.
 - In development with reduced motion on, Framer Motion logs a console notice. Production builds don't.
