@@ -1,0 +1,7 @@
+/* The patient site's design tokens, utilities and base styles */
+@import '../../frontend/src/index.css';
+
+/* Tailwind only looks for class names inside this app, so name the shared files it should read too */
+@source '../../frontend/src/components/ui';
+@source '../../frontend/src/components/auth/PasswordInput.jsx';
+@source '../../frontend/src/components/layout/Logo.jsx';

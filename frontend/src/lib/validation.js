@@ -5,7 +5,7 @@ import { addDays, clinicNow } from './schedule.js';
 const EMAIL_MESSAGE = 'Enter a valid email address, like name@example.com.';
 const PASSWORD_MESSAGE = 'Password must be 8–64 characters and include a letter and a number.';
 
-const name = z
+export const name = z
   .string()
   .trim()
   .min(1, 'Name is required.')
@@ -13,7 +13,7 @@ const name = z
   .max(50, 'Name must be 50 characters or fewer.')
   .regex(/^[\p{L}\p{M} ]*$/u, 'Name can only contain letters and spaces.');
 
-const email = z
+export const email = z
   .string()
   .trim()
   .toLowerCase()
@@ -21,7 +21,7 @@ const email = z
   .max(100, 'Email must be 100 characters or fewer.')
   .regex(z.regexes.email, EMAIL_MESSAGE);
 
-const password = z
+export const password = z
   .string()
   .min(1, 'Password is required.')
   .min(8, 'Password must be at least 8 characters and include a letter and a number.')
@@ -42,7 +42,7 @@ const dob = z.string().superRefine((value, ctx) => {
   else if (value < min) fail('Enter a date of birth within the last 120 years.');
 });
 
-const addressLine = (label) =>
+export const addressLine = (label) =>
   z.string().trim().max(120, `${label} must be 120 characters or fewer.`);
 
 /** Earliest and latest dates of birth: age 120 lasts until the day before the 121st birthday. */
