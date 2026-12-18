@@ -1,0 +1,7 @@
+{
+  "url": "http://localhost:5173/doctors",
+  "axeVersion": "4.14.1",
+  "passes": 25,
+  "incomplete": 1,
+  "violations": []
+}

@@ -1,0 +1,62 @@
+<testsuites id="" name="" tests="15" failures="0" skipped="0" errors="0" time="65.455141">
+<testsuite name="e2e/01-patient-register.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="6.684" errors="0">
+<testcase name="UI-01 patient can register and is logged in" classname="e2e/01-patient-register.spec.js" time="6.684">
+</testcase>
+</testsuite>
+<testsuite name="e2e/02-patient-login.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.086" errors="0">
+<testcase name="UI-02 patient login: wrong password is refused, right password logs in" classname="e2e/02-patient-login.spec.js" time="2.086">
+</testcase>
+</testsuite>
+<testsuite name="e2e/03-filter-doctors.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="1.304" errors="0">
+<testcase name="UI-03 filtering doctors by speciality shows only that speciality" classname="e2e/03-filter-doctors.spec.js" time="1.304">
+</testcase>
+</testsuite>
+<testsuite name="e2e/04-book-slot.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="3.019" errors="0">
+<testcase name="UI-04 patient books a free slot and sees it in their appointments" classname="e2e/04-book-slot.spec.js" time="3.019">
+</testcase>
+</testsuite>
+<testsuite name="e2e/05-double-booking.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.877" errors="0">
+<testcase name="UI-05 a slot taken by another patient cannot be booked again" classname="e2e/05-double-booking.spec.js" time="2.877">
+</testcase>
+</testsuite>
+<testsuite name="e2e/06-cancel-releases-slot.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="3.961" errors="0">
+<testcase name="UI-06 cancelling an appointment frees its slot again" classname="e2e/06-cancel-releases-slot.spec.js" time="3.961">
+</testcase>
+</testsuite>
+<testsuite name="e2e/07-profile-validation.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.287" errors="0">
+<testcase name="UI-07 profile form rejects invalid input and saves valid input" classname="e2e/07-profile-validation.spec.js" time="2.287">
+</testcase>
+</testsuite>
+<testsuite name="e2e/08-admin-add-doctor.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.638" errors="0">
+<testcase name="UI-08 admin adds a doctor who then appears on the website" classname="e2e/08-admin-add-doctor.spec.js" time="2.638">
+</testcase>
+</testsuite>
+<testsuite name="e2e/09-admin-availability.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.312" errors="0">
+<testcase name="UI-09 a doctor marked unavailable by the admin cannot be booked" classname="e2e/09-admin-availability.spec.js" time="2.312">
+</testcase>
+</testsuite>
+<testsuite name="e2e/10-doctor-completes.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="e2e" tests="1" failures="0" skipped="0" time="2.355" errors="0">
+<testcase name="UI-10 doctor marks a booked appointment as completed" classname="e2e/10-doctor-completes.spec.js" time="2.355">
+</testcase>
+</testsuite>
+<testsuite name="api/01-no-token.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="api" tests="1" failures="0" skipped="0" time="0.147" errors="0">
+<testcase name="API-01 protected routes without a token answer 401" classname="api/01-no-token.spec.js" time="0.147">
+</testcase>
+</testsuite>
+<testsuite name="api/02-wrong-role.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="api" tests="1" failures="0" skipped="0" time="0.248" errors="0">
+<testcase name="API-02 a patient token on admin and doctor routes answers 403" classname="api/02-wrong-role.spec.js" time="0.248">
+</testcase>
+</testsuite>
+<testsuite name="api/03-tampered-token.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="api" tests="1" failures="0" skipped="0" time="0.186" errors="0">
+<testcase name="API-03 a tampered or unsigned token answers 401" classname="api/03-tampered-token.spec.js" time="0.186">
+</testcase>
+</testsuite>
+<testsuite name="api/04-nosql-injection.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="api" tests="1" failures="0" skipped="0" time="0.206" errors="0">
+<testcase name="API-04 NoSQL-injection login payloads are rejected and leak nothing" classname="api/04-nosql-injection.spec.js" time="0.206">
+</testcase>
+</testsuite>
+<testsuite name="api/05-duplicate-email.spec.js" timestamp="2026-12-18T02:54:41.361Z" hostname="api" tests="1" failures="0" skipped="0" time="0.537" errors="0">
+<testcase name="API-05 registering an email that is already used answers 409" classname="api/05-duplicate-email.spec.js" time="0.537">
+</testcase>
+</testsuite>
+</testsuites>

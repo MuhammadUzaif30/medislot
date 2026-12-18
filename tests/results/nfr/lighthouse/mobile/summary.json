@@ -1,0 +1,247 @@
+{
+  "lighthouse": "12.8.2",
+  "preset": "mobile (default, simulated throttling)",
+  "chromium": "chromium",
+  "pages": {
+    "home": {
+      "url": "http://localhost:5173/",
+      "runs": [
+        {
+          "performance": 30,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 13686,
+          "fcpMs": 3178,
+          "tbtMs": 18472,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        },
+        {
+          "performance": 33,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 7996,
+          "fcpMs": 3127,
+          "tbtMs": 7011,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        },
+        {
+          "performance": 43,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 6057,
+          "fcpMs": 3095,
+          "tbtMs": 2200,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        }
+      ],
+      "median": {
+        "performance": 33,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 7996,
+        "fcpMs": 3127,
+        "tbtMs": 7011,
+        "cls": 0
+      }
+    },
+    "doctors": {
+      "url": "http://localhost:5173/doctors",
+      "runs": [
+        {
+          "performance": 68,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 4988,
+          "fcpMs": 2912,
+          "tbtMs": 350,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        },
+        {
+          "performance": 61,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 4926,
+          "fcpMs": 3156,
+          "tbtMs": 572,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        },
+        {
+          "performance": 70,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 4764,
+          "fcpMs": 3069,
+          "tbtMs": 311,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        }
+      ],
+      "median": {
+        "performance": 68,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 4926,
+        "fcpMs": 3069,
+        "tbtMs": 350,
+        "cls": 0
+      }
+    },
+    "doctor-detail": {
+      "url": "http://localhost:5173/doctors/6b24a111defac478c46591e7",
+      "runs": [
+        {
+          "performance": 46,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 4802,
+          "fcpMs": 3249,
+          "tbtMs": 2943,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        },
+        {
+          "performance": 61,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 4273,
+          "fcpMs": 3081,
+          "tbtMs": 778,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        },
+        {
+          "performance": 44,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 5232,
+          "fcpMs": 3339,
+          "tbtMs": 2138,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        }
+      ],
+      "median": {
+        "performance": 46,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 4802,
+        "fcpMs": 3249,
+        "tbtMs": 2138,
+        "cls": 0
+      }
+    },
+    "login": {
+      "url": "http://localhost:5173/login",
+      "runs": [
+        {
+          "performance": 66,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 4773,
+          "fcpMs": 3278,
+          "tbtMs": 408,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        },
+        {
+          "performance": 57,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 5162,
+          "fcpMs": 3372,
+          "tbtMs": 675,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        },
+        {
+          "performance": 60,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 5464,
+          "fcpMs": 3281,
+          "tbtMs": 521,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        }
+      ],
+      "median": {
+        "performance": 60,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 91,
+        "lcpMs": 5162,
+        "fcpMs": 3281,
+        "tbtMs": 521,
+        "cls": 0
+      }
+    },
+    "admin-dashboard": {
+      "url": "http://localhost:5174/admin",
+      "runs": [
+        {
+          "performance": 71,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 1280,
+          "fcpMs": 1058,
+          "tbtMs": 2576,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        },
+        {
+          "performance": 78,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 1417,
+          "fcpMs": 1063,
+          "tbtMs": 1017,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        },
+        {
+          "performance": 72,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 1508,
+          "fcpMs": 1083,
+          "tbtMs": 1874,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        }
+      ],
+      "median": {
+        "performance": 72,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 58,
+        "lcpMs": 1417,
+        "fcpMs": 1063,
+        "tbtMs": 1874,
+        "cls": 0
+      }
+    }
+  }
+}

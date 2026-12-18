@@ -1,0 +1,88 @@
+{
+  "run": "run-2",
+  "started": "2026-12-18T02:54:04.091Z",
+  "exitCode": 0,
+  "wallClockMs": 75582,
+  "playwrightDurationMs": 65455,
+  "expected": 15,
+  "unexpected": 0,
+  "flaky": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "id": "UI-01",
+      "status": "passed",
+      "ms": 6684
+    },
+    {
+      "id": "UI-02",
+      "status": "passed",
+      "ms": 2086
+    },
+    {
+      "id": "UI-03",
+      "status": "passed",
+      "ms": 1304
+    },
+    {
+      "id": "UI-04",
+      "status": "passed",
+      "ms": 3019
+    },
+    {
+      "id": "UI-05",
+      "status": "passed",
+      "ms": 2877
+    },
+    {
+      "id": "UI-06",
+      "status": "passed",
+      "ms": 3961
+    },
+    {
+      "id": "UI-07",
+      "status": "passed",
+      "ms": 2287
+    },
+    {
+      "id": "UI-08",
+      "status": "passed",
+      "ms": 2638
+    },
+    {
+      "id": "UI-09",
+      "status": "passed",
+      "ms": 2312
+    },
+    {
+      "id": "UI-10",
+      "status": "passed",
+      "ms": 2355
+    },
+    {
+      "id": "API-01",
+      "status": "passed",
+      "ms": 147
+    },
+    {
+      "id": "API-02",
+      "status": "passed",
+      "ms": 248
+    },
+    {
+      "id": "API-03",
+      "status": "passed",
+      "ms": 186
+    },
+    {
+      "id": "API-04",
+      "status": "passed",
+      "ms": 206
+    },
+    {
+      "id": "API-05",
+      "status": "passed",
+      "ms": 537
+    }
+  ]
+}

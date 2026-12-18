@@ -1,0 +1,19 @@
+
+Running 14 tests using 1 worker
+
+  ✓   1 [axe] › tests/nfr/axe.spec.js:20:3 › axe home (27.2s)
+  ✓   2 [axe] › tests/nfr/axe.spec.js:20:3 › axe doctors (4.6s)
+  ✓   3 [axe] › tests/nfr/axe.spec.js:20:3 › axe doctor-detail (11.6s)
+  ✓   4 [axe] › tests/nfr/axe.spec.js:20:3 › axe login (4.1s)
+  ✓   5 [axe] › tests/nfr/axe.spec.js:20:3 › axe admin-dashboard (8.7s)
+  ✓   6 [chromium-desktop] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (4.7s)
+  ✓   7 [chromium-tablet] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (3.8s)
+  ✓   8 [chromium-mobile] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (7.7s)
+  ✓   9 [firefox-desktop] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (35.1s)
+  ✓  10 [firefox-tablet] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (20.6s)
+  ✓  11 [firefox-mobile] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (10.6s)
+  ✓  12 [msedge-desktop] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (13.2s)
+  ✓  13 [msedge-tablet] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (10.7s)
+  ✓  14 [msedge-mobile] › tests/nfr/compat.spec.js:15:1 › home, doctors, doctor detail and login pages render (10.9s)
+
+  14 passed (3.8m)

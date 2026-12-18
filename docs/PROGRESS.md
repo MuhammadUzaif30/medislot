@@ -10,8 +10,8 @@ Update this at the end of every phase. Keep it short and factual.
 | P3 Patient app | done | `P3: …` | All acceptance checks pass; screenshots in `docs/screens/p3/` |
 | P4 Admin + doctor panel | done | `P4: …` | All acceptance checks pass; screenshots in `docs/screens/p4/` |
 | P5 Stripe + polish + freeze | done | `P5: …`, `v1.0-baseline` | All acceptance checks pass, including a real test-card payment in PKR; smoke 178/178 on the merged design; screenshots in `docs/screens/p5/`. **App code is frozen** |
-| P8 Automation | not started | | |
-| P9 Non-functional | not started | | |
+| P8 Automation | done | `P8+P9` | 10 UI + 5 API tests; run 1: 14/15 (UI-01 failed once, DEF-11), run 2: 15/15. See `tests/results/SUMMARY.md` |
+| P9 Non-functional | done | `P8+P9` | Results and pass/fail in `docs/NFR-RESULTS.md`; failures DEF-12 to DEF-15 |
 
 ## How to run (keep current)
 ```bash
@@ -25,6 +25,8 @@ npm run dev                                # website on http://localhost:5173, p
 - `npm run lint`, `npm run format`, `npm run build --workspace frontend` (or `admin`)
 - `npm run hero`: no longer needed. The app doesn't use the hospital photos any more.
 - http://localhost:5173/styleguide shows every base component (development only, not in the build).
+- Part B functional suite: `node tests/run-suite.mjs` (two full runs + `tests/results/SUMMARY.md`), or once: `npx playwright test -c tests/playwright.config.js`. It seeds and uses its own `medislot_e2e` database and starts the API and production builds itself, so stop `npm run dev` first (same ports).
+- Part B NFR checks: see "How to rerun" in `docs/NFR-RESULTS.md` (`tests/nfr/serve.sh` serves the stack for them).
 - Optional DB browser: `docker compose --profile tools up -d`, then http://localhost:8081
 - Seeded appointments are relative to the day you seed, so re-run `npm run seed` if they look stale.
 
@@ -129,6 +131,17 @@ _Record any choice not fixed by the docs: what was chosen and why (one line each
 - If money does arrive after a cancellation, the payment is still recorded and the patient is told to contact the clinic. Revenue leaves it out, as for other cancelled appointments.
 - Payment methods are chosen in the Stripe dashboard rather than in code. Slow ones show as "being processed" until Stripe confirms them, which needs the webhook.
 - `scripts/lib/fake-stripe.mjs` stands in for Stripe in `npm run smoke`, through `STRIPE_API_URL`. Part B can use it too.
+
+**P8 + P9**
+- Part B uses its own database, `medislot_e2e`, so the development data is never wiped by a test run.
+- Tests run against production builds (`vite preview`) with the API in `NODE_ENV=test` and `LOGIN_RATE_LIMIT_MAX=100000`, because the suites log in far more than 10 times a minute.
+- One worker, no retries and a fixed order, because the tests share one seeded database. Reduced motion is on, which the app supports, so animations don't slow the tests.
+- Tests create their own patients with unique emails; UI-09 puts the doctor's availability back afterwards.
+- `tests/results/` stays in `.gitignore` (frozen-phase rule: only add files under tests/, scripts/, docs/), so the results are committed with `git add -f`.
+- NFR targets other than "accessibility ≥ 90" and "ESLint clean" aren't in the repo; `docs/NFR-RESULTS.md` uses common thresholds and says so.
+- k6 and ZAP run in Docker and reach the host through its eth0 address (Docker Desktop + WSL can't reach `localhost`). ZAP scans a second preview of the website bound to all interfaces on port 4173.
+- Lighthouse runs in both its mobile (default) and desktop presets; the dashboard is audited logged in.
+- Microsoft Edge was unpacked from its official .deb without installing it (no sudo) and given to Playwright via `EDGE_PATH`.
 
 ## Known issues / limitations
 - The landing page's `h1` is hidden once the visitor scrolls past the opening animation, so axe reports `page-has-heading-one` there. It is present when the page loads.

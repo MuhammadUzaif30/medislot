@@ -1,0 +1,247 @@
+{
+  "lighthouse": "12.8.2",
+  "preset": "desktop",
+  "chromium": "chromium",
+  "pages": {
+    "home": {
+      "url": "http://localhost:5173/",
+      "runs": [
+        {
+          "performance": 66,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1554,
+          "fcpMs": 682,
+          "tbtMs": 748,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        },
+        {
+          "performance": 88,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1226,
+          "fcpMs": 645,
+          "tbtMs": 247,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        },
+        {
+          "performance": 75,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1348,
+          "fcpMs": 659,
+          "tbtMs": 459,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/"
+        }
+      ],
+      "median": {
+        "performance": 75,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 1348,
+        "fcpMs": 659,
+        "tbtMs": 459,
+        "cls": 0
+      }
+    },
+    "doctors": {
+      "url": "http://localhost:5173/doctors",
+      "runs": [
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1042,
+          "fcpMs": 649,
+          "tbtMs": 18,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1088,
+          "fcpMs": 669,
+          "tbtMs": 17,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1053,
+          "fcpMs": 662,
+          "tbtMs": 17,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors"
+        }
+      ],
+      "median": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 1053,
+        "fcpMs": 662,
+        "tbtMs": 17,
+        "cls": 0
+      }
+    },
+    "doctor-detail": {
+      "url": "http://localhost:5173/doctors/6b24a111defac478c46591e7",
+      "runs": [
+        {
+          "performance": 95,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 935,
+          "fcpMs": 686,
+          "tbtMs": 43,
+          "cls": 0.113,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1025,
+          "fcpMs": 739,
+          "tbtMs": 67,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 891,
+          "fcpMs": 669,
+          "tbtMs": 27,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/doctors/6b24a111defac478c46591e7"
+        }
+      ],
+      "median": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 92,
+        "lcpMs": 935,
+        "fcpMs": 686,
+        "tbtMs": 43,
+        "cls": 0
+      }
+    },
+    "login": {
+      "url": "http://localhost:5173/login",
+      "runs": [
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 1108,
+          "fcpMs": 670,
+          "tbtMs": 22,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 1040,
+          "fcpMs": 671,
+          "tbtMs": 42,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "lcpMs": 1055,
+          "fcpMs": 675,
+          "tbtMs": 48,
+          "cls": 0,
+          "finalUrl": "http://localhost:5173/login"
+        }
+      ],
+      "median": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 91,
+        "lcpMs": 1055,
+        "fcpMs": 671,
+        "tbtMs": 42,
+        "cls": 0
+      }
+    },
+    "admin-dashboard": {
+      "url": "http://localhost:5174/admin",
+      "runs": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 557,
+          "fcpMs": 419,
+          "tbtMs": 101,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        },
+        {
+          "performance": 96,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 455,
+          "fcpMs": 312,
+          "tbtMs": 167,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "lcpMs": 447,
+          "fcpMs": 308,
+          "tbtMs": 89,
+          "cls": 0,
+          "finalUrl": "http://localhost:5174/admin"
+        }
+      ],
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 58,
+        "lcpMs": 455,
+        "fcpMs": 312,
+        "tbtMs": 101,
+        "cls": 0
+      }
+    }
+  }
+}

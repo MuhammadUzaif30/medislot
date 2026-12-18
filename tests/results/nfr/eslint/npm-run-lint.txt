@@ -1,0 +1,16 @@
+
+> medislot@1.0.0 lint
+> eslint scripts && npm run lint --workspaces --if-present
+
+
+> medislot-backend@1.0.0 lint
+> eslint .
+
+
+> medislot-frontend@1.0.0 lint
+> eslint .
+
+
+> medislot-admin@1.0.0 lint
+> eslint .
+

@@ -1,0 +1,7 @@
+{
+  "url": "http://localhost:5173/login",
+  "axeVersion": "4.14.1",
+  "passes": 27,
+  "incomplete": 1,
+  "violations": []
+}
